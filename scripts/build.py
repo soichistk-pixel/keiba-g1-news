@@ -480,18 +480,35 @@ def build_race(input_path: Path) -> Path:
 
 def build_index() -> None:
     entries = []
-    for input_path in sorted(DATA_DIR.glob("*/*/input.json"), reverse=True):
-        year = input_path.parent.parent.name
-        slug = input_path.parent.name
-        href = f"races/{year}/{slug}.html"
-        with open(input_path, "r", encoding="utf-8") as f:
-            inp = json.load(f)
-        meta = inp["meta"]
-        res_path = input_path.parent / "result.json"
+    # input.json があるレース（予想HTMLあり）に加え、result.json だけの参考レース
+    # （旧ルール期のアーカイブ）も一覧に載せる。
+    race_dirs = sorted(
+        {p.parent for p in DATA_DIR.glob("*/*/input.json")}
+        | {p.parent for p in DATA_DIR.glob("*/*/result.json")},
+        key=lambda d: (d.parent.name, d.name),
+        reverse=True,
+    )
+    for race_dir in race_dirs:
+        year = race_dir.parent.name
+        slug = race_dir.name
+        input_path = race_dir / "input.json"
+        res_path = race_dir / "result.json"
         res = None
         if res_path.exists():
             with open(res_path, "r", encoding="utf-8") as f:
                 res = json.load(f)
+        if input_path.exists():
+            with open(input_path, "r", encoding="utf-8") as f:
+                meta = json.load(f)["meta"]
+            href = f"races/{year}/{slug}.html"
+        else:
+            meta = {
+                "date": (res or {}).get("date", slug[:10]).replace("-", "/"),
+                "raceName": (res or {}).get("raceName", slug),
+                "courseDesc": (res or {}).get("venue", ""),
+                "grade": (res or {}).get("grade", "GⅠ"),
+            }
+            href = None  # 予想HTMLなし（結果のみの参考アーカイブ）
         entries.append({
             "year": year,
             "slug": slug,
@@ -510,7 +527,7 @@ def build_index() -> None:
     ratios = [r["winnerRatio"] for r in off if r.get("winnerRatio") is not None]
     avg_ratio = (sum(ratios) / len(ratios)) if ratios else None
 
-    latest = entries[0] if entries else None
+    latest = next((e for e in entries if e["href"]), None)
     latest_html = ""
     if latest:
         badge_txt = "公開中・結果確定" if (latest["res"] and latest["res"].get("status") == "finished") else "最新予想・公開中"
@@ -536,23 +553,33 @@ def build_index() -> None:
             if r:
                 net = r.get("payout", 0) - r.get("stake", 0)
                 status_tag = f'<span class="tag-done">{html.escape(r.get("trackRule", "確定"))}</span>'
+                honmei = f'｜◎ {html.escape(r["honmei"])}' if r.get("honmei") else ""
+                pace_line = (
+                    f'<div class="res-line"><span>展開判定：{html.escape(r["paceJudgement"])}</span></div>'
+                    if r.get("paceJudgement") else ""
+                )
+                ratio = r.get("winnerRatio")
+                ratio_txt = f'｜勝馬AI/市場比 <strong>×{ratio:.2f}</strong>' if isinstance(ratio, (int, float)) else ""
                 res_block = (
-                    f'<div class="res-line"><span>結果：<strong>{html.escape(r.get("finishTop3",""))}</strong>（{html.escape(r.get("popularity",""))}）</span></div>'
-                    f'<div class="res-line"><span>展開判定：{html.escape(r.get("paceJudgement","—"))}</span></div>'
-                    f'<div class="res-line tabular"><span>投資 {r.get("stake",0):,}円 → 払戻 {r.get("payout",0):,}円（<strong>{net:+,}円</strong>）｜勝馬AI/市場比 <strong>{r.get("winnerRatio","—")}</strong></span></div>'
+                    f'<div class="res-line"><span>結果：<strong>{html.escape(r.get("finishTop3",""))}</strong>（{html.escape(r.get("popularity",""))}）{honmei}</span></div>'
+                    f'{pace_line}'
+                    f'<div class="res-line tabular"><span>投資 {r.get("stake",0):,}円 → 払戻 {r.get("payout",0):,}円（<strong>{net:+,}円</strong>）{ratio_txt}</span></div>'
                 )
             else:
                 status_tag = '<span class="tag-live">発走前</span>'
                 res_block = '<div class="res-line" style="color:#0F766E;font-weight:700;">予想・展開シミュレーション・診断フォーム公開中</div>'
 
-            cards.append(
-                f'<a href="{html.escape(e["href"])}" class="race-item">'
+            inner = (
                 f'<div class="ri-top"><div>'
                 f'<div class="ri-date tabular">{html.escape(e["date"])} ／ {html.escape(e["grade"])}</div>'
                 f'<div class="ri-name">{html.escape(e["raceName"])}</div>'
                 f'<div class="ri-course">{html.escape(e["courseDesc"])}</div>'
-                f'</div>{status_tag}</div>{res_block}</a>'
+                f'</div>{status_tag}</div>{res_block}'
             )
+            if e["href"]:
+                cards.append(f'<a href="{html.escape(e["href"])}" class="race-item">{inner}</a>')
+            else:
+                cards.append(f'<div class="race-item" style="opacity:.95;">{inner}</div>')
         archive_sections.append(f'<h3 class="yr-head">{yr}年（{len(cards)}レース）</h3><div class="race-list">{"".join(cards)}</div>')
 
     kpi_roi = f"{roi:.1f}%" if roi is not None else "集計待ち"

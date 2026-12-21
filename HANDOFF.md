@@ -29,6 +29,8 @@
 - 最新テンプレ：`template/race_v3_2.html`
 - 収録済みサンプル：`data/2026/2026-12-20_asahi-hai-fs/`（旧v2.2実戦期のため `officialCounted: false`）
 - 本番用DRプロンプト：`docs/prompt_v3_dr.md`
+- 参考アーカイブ（`result.json` のみ・予想HTMLなし）：ジャパンカップ／チャンピオンズC／阪神JF。`build.py` は `result.json` だけのフォルダも一覧に載せる（2026-12-21修正。以前は手編集した `index.html` が次回ビルドで消える状態だった）
+- 次の作業：2026-12-27 有馬記念（`data/2026/2026-12-27_arima-kinen/`）。土曜に DR → `input.json` 作成 → ビルド
 - 運用注意：Publicリポジトリ（GitHub Pages無料利用）のため、個人情報・認証情報・非公開スプレッドシートURLはコミットしない。
 
 ## 5. 新規チャットでの依頼テンプレート（そのまま貼る）
