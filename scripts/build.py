@@ -320,6 +320,60 @@ def auto_portfolio(mode_raw: tuple, q_raw: tuple, known_odds: dict, win_odds: li
     return bets
 
 
+def default_modes(meta: dict, b_modes: dict, n: int, texts: dict) -> dict:
+    """input.json に modes が無い場合の自動生成。文章（title/lead）だけ modesText で上書きできる。
+    数値（勝率など）を含む定型文はここで計算値から作るので、LLMに数字を書かせない。"""
+    wa = round(float(meta.get("wA_std", 0.6)) * 100)
+    wb = round(float(meta.get("wB_std", 0.4)) * 100)
+    lz = meta.get("lapZones", {})
+    la = str(lz.get("A", {}).get("label", "型A")).replace("型A：", "").replace("型A:", "")
+    lb = str(lz.get("B", {}).get("label", "型B")).replace("型B：", "").replace("型B:", "")
+    odds_txt = f'{meta.get("oddsLabel", "前日")}（{meta.get("oddsTime", "")}）オッズ'
+
+    def top4(mk):
+        p = b_modes[mk]["_raw"][0]
+        return [i + 1 for i in sorted(range(n), key=lambda i: p[i], reverse=True)[:4]]
+
+    def tx(mk, key, default):
+        return (texts.get(mk) or {}).get(key) or default
+
+    return {
+        "std": {
+            "btnTitle": "⚖️ AI標準バランス", "btnSub": f"A {wa}% : B {wb}%",
+            "badge": f"⚖️ AI標準 ({wa}:{wb})", "badgeCls": "mb-std", "heroCls": "",
+            "chips": [f"⚖️ AI標準 (A{wa}:B{wb} / k={meta.get('k', 0.3)})", f"🏟️ {meta.get('courseDesc', '')}", "💰 予算 5,000円"],
+            "title": tx("std", "title", f"{meta.get('raceName', '')}<br>AI標準の見立て"),
+            "lead": tx("std", "lead", ""),
+            "pickCaption": "AI標準の上位4頭（タップで新聞詳細へ）", "heroNums": top4("std"),
+            "lapNote": f"⚖️ <strong>AI標準（A {wa}% : B {wb}%）適用中：</strong>型A（{html.escape(la)}）と型B（{html.escape(lb)}）を {wa}:{wb} で混ぜた見立てです。上のスイッチで「もし型Aなら／型Bなら」に切り替えられます。",
+            "portBanner": f"⚖️ <strong>【公式検証対象】AI標準モードの5,000円・5点：</strong>固定ルールで自動選定（{html.escape(odds_txt)}で計算）。",
+            "portBannerStyle": "background:#F0FDFA;color:#115E59;border:1px solid #99F6E4;",
+        },
+        "A": {
+            "btnTitle": f"🔥 型A：{la[:8]}", "btnSub": "条件付き 100:0",
+            "badge": f"🔥 型A：{la} (100:0)", "badgeCls": "mb-A", "heroCls": "theme-A",
+            "chips": [f"🔥 もし型A（{la}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
+            "title": tx("A", "title", f"もし型A（{la}）になったら？"),
+            "lead": tx("A", "lead", ""),
+            "pickCaption": "型Aで浮上する上位4頭（タップで新聞詳細へ）", "heroNums": top4("A"),
+            "lapNote": f"🔥 <strong>型A（{html.escape(la)}・100:0）を適用中：</strong>この展開になった場合だけを想定した条件付きの見立てです。",
+            "portBanner": "🔥 <strong>【シミュレーション用】型Aの5,000円・5点：</strong>固定ルールで自動選定。",
+            "portBannerStyle": "background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;",
+        },
+        "B": {
+            "btnTitle": f"🐎 型B：{lb[:8]}", "btnSub": "条件付き 0:100",
+            "badge": f"🐎 型B：{lb} (0:100)", "badgeCls": "mb-B", "heroCls": "theme-B",
+            "chips": [f"🐎 もし型B（{lb}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
+            "title": tx("B", "title", f"もし型B（{lb}）になったら？"),
+            "lead": tx("B", "lead", ""),
+            "pickCaption": "型Bで浮上する上位4頭（タップで新聞詳細へ）", "heroNums": top4("B"),
+            "lapNote": f"🐎 <strong>型B（{html.escape(lb)}・0:100）を適用中：</strong>この展開になった場合だけを想定した条件付きの見立てです。",
+            "portBanner": "🐎 <strong>【シミュレーション用】型Bの5,000円・5点：</strong>固定ルールで自動選定。",
+            "portBannerStyle": "background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD;",
+        },
+    }
+
+
 def build_race(input_path: Path) -> Path:
     with open(input_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -435,7 +489,7 @@ def build_race(input_path: Path) -> Path:
     race_data = {
         "version": data.get("version", "v3.2"),
         "meta": meta,
-        "modes": data["modes"],
+        "modes": data.get("modes") or default_modes(meta, b_modes, len(horses_in), data.get("modesText", {})),
         "horses": horses_out,
         "probs": {
             "q": {kk: vv for kk, vv in b_q.items() if not kk.startswith("_")},

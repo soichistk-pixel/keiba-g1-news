@@ -42,6 +42,14 @@
 - テンプレの任意項目（2026-12-21追加・省略時は従来表示）：`meta.oddsLabel`（オッズの見出し。既定「前日」）、`meta.sameDayLabel` / `meta.sameDayShort`（騎手の当日成績欄。既定「前日(土)」「土曜」→土曜レースは「前週」）、`meta.zones`（コース上の強調区間を複数指定。障害の位置表示用。無ければ従来の `hillZone`）
 - 運用注意：Publicリポジトリ（GitHub Pages無料利用）のため、個人情報・認証情報・非公開スプレッドシートURLはコミットしない。
 
-## 5. 新規チャットでの依頼テンプレート（そのまま貼る）
+## 5. Geminiだけで回す場合（Claudeを使わないルート）
+1. `docs/prompts/<レース>.md` を丸ごとコピーして Deep Research を実行（オッズ不要）。
+2. 単勝・複勝オッズのスクリーンショットを撮る（取得時刻が写るように）。土曜レースはリヤド金曜20時以降が目安。
+3. 新しいGeminiチャットに `docs/prompts/gemini_assemble.md` を貼り、DR結果とスクショを付けて送信 → input.json が出る。
+4. GitHubのWeb画面で Add file → Create new file、名前欄に `data/2026/<slug>/input.json` と入力して貼り付け、Commit。
+5. GitHub Actions が自動でビルド（1〜2分、Actionsタブが緑ならOK）。ページは `https://soichistk-pixel.github.io/keiba-g1-news/races/2026/<slug>.html`。
+- `modes`（見出し部品）は `build.py` が自動生成する。Geminiは `modesText`（title/lead）だけ書く。数字を書かせないため。
+
+## 6. 新規チャットでの依頼テンプレート（そのまま貼る）
 - **予想の公開：** 「`HANDOFF.md` を前提に、［レース名］のDR結果（レポート＋判断JSON）と前日オッズ（単勝・複勝のコピペ）を貼ります。オッズをはめ込んで `input.json` を作成・検証し、AI標準5点は固定ルールで自動選定、見出し・解説文だけ書いて、ビルドしてGitHubに反映してください。」
 - **結果記帳（レース当日の夜）：** 「`YYYY-MM-DD_slug` の確定結果・確定ラップ・払戻を調べて `result.json` を作成してください（`officialCounted: true`）。」
