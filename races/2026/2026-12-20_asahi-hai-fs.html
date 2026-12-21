@@ -728,14 +728,23 @@
       return 0;
     }
 
+    // コース上の強調ゾーン（急坂・障害など）。meta.zones = [[開始m, 終了m, "ラベル"], ...] があれば優先、
+    // なければ従来の meta.hillZone / hillLabel を1つだけ使う。
+    function courseZones() {
+      const m = RACE_DATA.meta;
+      if (Array.isArray(m.zones) && m.zones.length) return m.zones.map(z => [z[0], z[1], z[2] || '▲']);
+      if (m.hillZone) return [[m.hillZone[0], m.hillZone[1], m.hillLabel || '▲ 急坂 ▲']];
+      return [];
+    }
+
     function lookupRealOdds(type, nums) {
       const s = [...nums].sort((a, b) => a - b);
-      if (type === 'win') return { odds: getHorseBase(s[0]).odds, label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 実測` };
-      if (type === 'place') return { odds: getHorseBase(s[0]).pLo, label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 複勝下限` };
+      if (type === 'win') return { odds: getHorseBase(s[0]).odds, label: `${RACE_DATA.meta.oddsLabel || '前日'}(${RACE_DATA.meta.oddsTime.slice(5)}) 実測` };
+      if (type === 'place') return { odds: getHorseBase(s[0]).pLo, label: `${RACE_DATA.meta.oddsLabel || '前日'}(${RACE_DATA.meta.oddsTime.slice(5)}) 複勝下限` };
       const key = s.join('-');
       const map = RACE_DATA.knownOdds[type] || {};
       if (map[key] !== undefined) {
-        return { odds: map[key], label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 実測${type==='wide'?'(下限)':''}` };
+        return { odds: map[key], label: `${RACE_DATA.meta.oddsLabel || '前日'}(${RACE_DATA.meta.oddsTime.slice(5)}) 実測${type==='wide'?'(下限)':''}` };
       }
       return { odds: null, label: '実オッズ未取得（仮オッズ不使用）' };
     }
@@ -974,12 +983,11 @@
       ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(mapL, mapY); ctx.lineTo(mapR, mapY); ctx.stroke();
 
-      if (RACE_DATA.meta.hillZone) {
-        const [hz0, hz1] = RACE_DATA.meta.hillZone;
+      for (const [hz0, hz1] of courseZones()) {
         const hx0 = mapL + (hz0 / distMax) * (mapR - mapL);
         const hx1 = mapL + (hz1 / distMax) * (mapR - mapL);
         ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(hx0, mapY); ctx.lineTo(hx1, mapY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx0, mapY); ctx.lineTo(Math.max(hx1, hx0 + 2), mapY); ctx.stroke();
       }
 
       const curX = mapL + (d / distMax) * (mapR - mapL);
@@ -1008,8 +1016,7 @@
         }
       }
 
-      if (RACE_DATA.meta.hillZone) {
-        const [hz0, hz1] = RACE_DATA.meta.hillZone;
+      for (const [hz0, hz1, zLabel] of courseZones()) {
         const hStart = xFromMeter(hz0), hEnd = xFromMeter(hz1);
         if (hEnd > 0 && hStart < W) {
           const g = ctx.createLinearGradient(hStart, 0, hEnd, 0);
@@ -1021,7 +1028,7 @@
           ctx.fillStyle = 'rgba(254, 243, 199, 0.88)';
           ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(RACE_DATA.meta.hillLabel || '▲ 急坂 ▲', (hStart + hEnd) / 2, trackBot - 8);
+          ctx.fillText(zLabel, (hStart + hEnd) / 2, trackBot - 8);
         }
       }
 
@@ -1239,7 +1246,7 @@
         const ped = h.pedigree;
         const jockeyBadges = [
           h.jockeyChange ? `<span class="mini-tag warn">前日乗替</span>` : '',
-          js.satHot ? `<span class="mini-tag hot">土曜2勝</span>` : '',
+          js.satHot ? `<span class="mini-tag hot">${RACE_DATA.meta.sameDayShort || '土曜'}2勝</span>` : '',
           (!js.lowSample && js.top3Rate >= 38) ? `<span class="mini-tag hot">コース◎</span>` : ''
         ].join('');
 
@@ -1320,7 +1327,7 @@
                 </div>
                 <div class="news-text tabular">
                   <strong>${RACE_DATA.meta.venue}${RACE_DATA.meta.surface}${RACE_DATA.meta.distance}m</strong>（${js.period}）：<strong>${js.starts}戦</strong>｜勝率 ${js.winRate.toFixed(1)}%・複勝率 <strong>${js.top3Rate.toFixed(1)}%</strong><br>
-                  前日(土)${RACE_DATA.meta.venue}成績：<strong>${js.satRecord}</strong>
+                  ${RACE_DATA.meta.sameDayLabel || '前日(土)'}${RACE_DATA.meta.venue}成績：<strong>${js.satRecord}</strong>
                 </div>
               </div>
 

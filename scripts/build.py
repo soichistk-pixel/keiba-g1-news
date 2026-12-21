@@ -8,7 +8,7 @@ keiba-g1-news builder (v3.2) — Python標準ライブラリのみ動作（pip�
     -> data/YYYY/YYYY-MM-DD_slug/input.json を全件ビルドして races/YYYY/YYYY-MM-DD_slug.html を生成
     -> 同時に index.html（最新レース案内＋過去GⅠアーカイブ＋成績表）を自動更新
 
-  python3 scripts/build.py data/2026/2026-12-27_arima-kinen/input.json
+  python3 scripts/build.py data/2026/2026-12-26_hopeful-stakes/input.json
     -> 指定した1レースをビルド＋ index.html を自動更新
 """
 
@@ -527,11 +527,17 @@ def build_index() -> None:
     ratios = [r["winnerRatio"] for r in off if r.get("winnerRatio") is not None]
     avg_ratio = (sum(ratios) / len(ratios)) if ratios else None
 
-    latest = next((e for e in entries if e["href"]), None)
-    latest_html = ""
-    if latest:
+    # 発走前（result.json 未確定）のレースが複数あれば全部カードで出す（土日GⅠ・同日2レース対応）。
+    # 無ければ予想HTMLのある直近1レースを出す。日付・フォルダ名の昇順（発走順）で並べる。
+    live = [e for e in entries if e["href"] and not (e["res"] and e["res"].get("status") == "finished")]
+    if live:
+        featured = sorted(live, key=lambda e: e["slug"])
+    else:
+        featured = [e for e in entries if e["href"]][:1]
+    latest_cards = []
+    for latest in featured:
         badge_txt = "公開中・結果確定" if (latest["res"] and latest["res"].get("status") == "finished") else "最新予想・公開中"
-        latest_html = (
+        latest_cards.append(
             f'<a href="{html.escape(latest["href"])}" class="latest-card">'
             f'<div class="latest-meta">'
             f'<span class="pill-light">{html.escape(latest["grade"])}</span>'
@@ -543,6 +549,7 @@ def build_index() -> None:
             f'<span class="cta">🗞️ 予想新聞を開く →</span>'
             f'</a>'
         )
+    latest_html = "\n    ".join(latest_cards)
 
     years = sorted({e["year"] for e in entries}, reverse=True)
     archive_sections = []
@@ -604,7 +611,7 @@ def build_index() -> None:
         "    .brand{display:flex;align-items:center;gap:9px;}\n"
         "    .badge{background:var(--turf);color:#fff;font-weight:900;font-size:12px;padding:5px 8px;border-radius:8px;}\n"
         "    h1{margin:0;font-size:17px;font-weight:900;}.sub{font-size:11px;color:var(--muted);}\n"
-        "    .latest-card{display:block;text-decoration:none;color:#fff;border-radius:20px;padding:18px 16px;background:linear-gradient(145deg,#0F766E 0%,#115E59 60%,#0D4A46 100%);box-shadow:0 8px 24px rgba(15,118,110,0.22);margin-top:4px;}\n"
+        "    .latest-card{display:block;text-decoration:none;color:#fff;border-radius:20px;padding:18px 16px;background:linear-gradient(145deg,#0F766E 0%,#115E59 60%,#0D4A46 100%);box-shadow:0 8px 24px rgba(15,118,110,0.22);margin-top:4px;margin-bottom:10px;}\n"
         "    .latest-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}\n"
         "    .pill-light{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;}\n"
         "    .latest-card h2{margin:0 0 6px;font-size:21px;font-weight:900;}.latest-card p{margin:0 0 12px;font-size:12.5px;opacity:0.92;}\n"

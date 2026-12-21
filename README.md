@@ -27,12 +27,12 @@ keiba-g1-news/
 
 ### 土曜日（予想公開）
 1. `docs/prompt_v3_dr.md` の末尾に確定出馬表＋単複オッズを貼って Deep Research を実行。
-2. 返ってきたJSONをAI（Gemini/Claude）で検証し、`data/2026/2026-12-27_arima-kinen/input.json` に保存（`YYYY-MM-DD_英語スラッグ` 形式）。
+2. 返ってきたJSONをAI（Gemini/Claude）で検証し、`data/2026/2026-12-26_hopeful-stakes/input.json` に保存（`YYYY-MM-DD_英語スラッグ` 形式）。
 3. Macのターミナルで以下を実行：
    ```bash
    python3 scripts/build.py
    git add .
-   git commit -m "Add 2026-12-27 Arima Kinen"
+   git commit -m "Add 2026-12-26 Hopeful Stakes"
    git push
    ```
    → 1〜2分でGitHub Pagesが更新されます。
