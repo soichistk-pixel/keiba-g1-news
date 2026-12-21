@@ -1,0 +1,38 @@
+name: Build Race Pages & Index
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/**'
+      - 'template/**'
+      - 'scripts/build.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run build.py
+        run: python3 scripts/build.py
+
+      - name: Commit generated HTML if changed
+        run: |
+          if [ -n "$(git status --porcelain races/ index.html)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add races/ index.html
+            git commit -m "Auto-build HTML & index [skip ci]"
+            git push
+          fi
