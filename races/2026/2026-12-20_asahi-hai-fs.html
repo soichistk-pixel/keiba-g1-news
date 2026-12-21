@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>第78回 朝日杯FS 予想新聞＆馬券診断（v3.2）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F3F6F9;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --turf: #0F766E;
+      --turf-dark: #115E59;
+      --turf-soft: #CCFBF1;
+      --turf-pale: #F0FDFA;
+      --blue: #2563EB;
+      --blue-soft: #DBEAFE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --green: #059669;
+      --green-soft: #D1FAE5;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 84px;
+      font-size: 14px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .app-wrap { max-width: 780px; margin: 0 auto; padding: 0 12px; }
+
+    /* Sticky Top Bar + Master Switch */
+    .topbar {
+      position: sticky; top: 0; z-index: 45;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .topbar-inner {
+      max-width: 780px; margin: 0 auto; padding: 8px 12px 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--turf), var(--turf-dark));
+      color: #fff; font-weight: 900; font-size: 11px; padding: 4px 7px;
+      border-radius: 7px; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .proto-pill {
+      font-size: 10px; font-weight: 800; color: var(--turf); background: var(--turf-pale);
+      border: 1px solid #99F6E4; padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+    }
+
+    .master-bar { max-width: 780px; margin: 0 auto; padding: 0 12px 8px; }
+    .master-switch {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: #E2E8F0; padding: 3px; border-radius: 11px;
+    }
+    .ms-btn {
+      border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 11px; font-weight: 800; padding: 7px 4px; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s;
+      display: flex; flex-direction: column; align-items: center; line-height: 1.25;
+    }
+    .ms-btn span.ms-sub { font-size: 9.5px; font-weight: 600; opacity: 0.85; margin-top: 1px; }
+    .ms-btn.active { background: #FFFFFF; color: var(--turf); box-shadow: 0 1px 4px rgba(15,23,42,0.12); }
+    .ms-btn.active.mode-A { color: #B45309; background: #FFFBEB; }
+    .ms-btn.active.mode-B { color: #1D4ED8; background: #EFF6FF; }
+
+    .sync-toast {
+      position: fixed; top: 116px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 60; background: rgba(15, 23, 42, 0.92); color: #fff;
+      font-size: 11.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+    }
+    .sync-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Hero */
+    .hero {
+      margin-top: 12px;
+      background: linear-gradient(145deg, #0F766E 0%, #115E59 55%, #0D4A46 100%);
+      color: #fff; border-radius: 20px; padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22); transition: background 0.25s;
+    }
+    .hero.theme-A {
+      background: linear-gradient(145deg, #9A3412 0%, #B45309 55%, #7C2D12 100%);
+      box-shadow: 0 8px 24px rgba(180, 83, 9, 0.25);
+    }
+    .hero.theme-B {
+      background: linear-gradient(145deg, #1E40AF 0%, #1D4ED8 55%, #1E3A8A 100%);
+      box-shadow: 0 8px 24px rgba(29, 78, 216, 0.25);
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; margin-bottom: 9px; }
+    .hero-chip {
+      background: rgba(255,255,255,0.17); border: 1px solid rgba(255,255,255,0.25);
+      padding: 3px 9px; border-radius: 999px; font-weight: 700;
+    }
+    .hero h1 { margin: 0 0 7px; font-size: 19px; line-height: 1.32; font-weight: 900; }
+    .hero-lead { margin: 0 0 13px; font-size: 12.2px; color: rgba(255,255,255,0.93); line-height: 1.6; }
+    .hero-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .hero-pick-item {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .hero-pick-item:active { transform: scale(0.97); }
+    .hero-pick-top { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; }
+    .hero-mark { font-weight: 900; font-size: 12.5px; color: #FDE68A; }
+    .hero-name { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-odds { font-size: 9.6px; color: #E2E8F0; margin-top: 2px; font-weight: 700; }
+    .hero-shift {
+      display: inline-block; margin-top: 3px; font-size: 9px; font-weight: 900;
+      padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,0.22); color: #FEF08A;
+    }
+
+    /* Section & Card */
+    .section { margin-top: 20px; scroll-margin-top: 112px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
+    .sec-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .sec-icon {
+      width: 28px; height: 28px; border-radius: 9px; background: var(--turf); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+    .sec-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--ink); }
+    .sec-sub { font-size: 11px; color: var(--muted); }
+    .mode-badge-inline {
+      font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+    .mb-std { background: var(--turf-pale); color: var(--turf-dark); border: 1px solid #99F6E4; }
+    .mb-A { background: var(--amber-soft); color: #92400E; border: 1px solid #FCD34D; }
+    .mb-B { background: var(--blue-soft); color: #1E40AF; border: 1px solid #93C5FD; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+
+    /* JRA Bracket Badges */
+    .waku {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 6px; font-weight: 800; font-size: 12px; line-height: 1; flex-shrink: 0;
+    }
+    .waku-sm { width: 20px; height: 20px; font-size: 11px; border-radius: 5px; }
+    .waku-1 { background: #FFFFFF; color: #0F172A; border: 1.5px solid #334155; }
+    .waku-2 { background: #1E293B; color: #FFFFFF; border: 1.5px solid #1E293B; }
+    .waku-3 { background: #DC2626; color: #FFFFFF; border: 1.5px solid #DC2626; }
+    .waku-4 { background: #2563EB; color: #FFFFFF; border: 1.5px solid #2563EB; }
+    .waku-5 { background: #FACC15; color: #0F172A; border: 1.5px solid #CA8A04; }
+    .waku-6 { background: #16A34A; color: #FFFFFF; border: 1.5px solid #16A34A; }
+    .waku-7 { background: #EA580C; color: #FFFFFF; border: 1.5px solid #EA580C; }
+    .waku-8 { background: #EC4899; color: #FFFFFF; border: 1.5px solid #EC4899; }
+
+    /* Marks, Evaluation Gap & Tags */
+    .mark-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 999px; font-weight: 900; font-size: 12px; flex-shrink: 0;
+    }
+    .m-honmei { background: #0F766E; color: #fff; }
+    .m-taiko { background: #2563EB; color: #fff; }
+    .m-tanana { background: #059669; color: #fff; }
+    .m-hoshi { background: #D97706; color: #fff; }
+    .m-renka { background: #E2E8F0; color: #334155; }
+    .m-none { background: transparent; color: #CBD5E1; font-size: 11px; }
+
+    .gap-pill {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .gap-high { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+    .gap-up { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+    .gap-mid { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .gap-low { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+    .shift-pill {
+      display: inline-flex; align-items: center; padding: 1.5px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .shift-up { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
+    .shift-dn { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+    .mini-tag {
+      display: inline-flex; align-items: center; gap: 3px; padding: 1.5px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 700; background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; white-space: nowrap;
+    }
+    .mini-tag.hot { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .mini-tag.warn { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+
+    /* Story & 3-Zone Lap Theory */
+    .story-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    @media (min-width: 640px) { .story-grid { grid-template-columns: repeat(3, 1fr); } }
+    .story-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .story-num { font-size: 10.5px; font-weight: 800; color: var(--turf); margin-bottom: 3px; }
+    .story-h { font-size: 13.5px; font-weight: 800; margin: 0 0 5px; }
+    .story-p { margin: 0; font-size: 12px; color: #334155; line-height: 1.55; }
+
+    .lap-box { margin-top: 12px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .lap-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+    .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 4px; vertical-align: -1px; }
+    .rule-box {
+      margin-top: 10px; background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 4px solid var(--turf);
+      border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #334155;
+    }
+
+    /* Segmented Tabs & Buttons */
+    .seg-tabs { display: flex; background: #E2E8F0; padding: 3px; border-radius: 12px; gap: 3px; }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; color: #475569; font-family: inherit;
+      font-size: 12px; font-weight: 700; padding: 9px 6px; border-radius: 9px; cursor: pointer;
+      transition: all 0.15s; min-height: 38px;
+    }
+    .seg-btn.active { background: #FFFFFF; color: var(--turf); box-shadow: 0 1px 4px rgba(15,23,42,0.1); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: none; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 12.5px;
+      padding: 9px 14px; cursor: pointer; min-height: 40px; transition: transform 0.1s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--turf); color: #fff; }
+    .btn-primary:hover { background: var(--turf-dark); }
+    .btn-soft { background: #F1F5F9; color: #334155; border: 1px solid var(--border); }
+    .btn-soft.active { background: var(--turf-pale); color: var(--turf); border-color: #5EEAD4; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; min-height: 34px; border-radius: 8px; }
+
+    /* Moving Simulation Board */
+    .sim-canvas-wrap {
+      position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+      border: 1.5px solid #0F766E; background: #14532D; margin-top: 10px;
+    }
+    #simCanvas { display: block; width: 100%; height: 290px; touch-action: pan-y; }
+    @media (min-width: 640px) { #simCanvas { height: 330px; } }
+    .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .stage-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+    .stage-pill {
+      border: 1px solid var(--border); background: #F8FAFC; color: #475569; font-family: inherit;
+      font-size: 11px; font-weight: 700; padding: 7px 2px; border-radius: 8px; cursor: pointer; text-align: center;
+    }
+    .stage-pill.active { background: var(--turf); color: #fff; border-color: var(--turf); }
+    .sim-slider { width: 100%; accent-color: var(--turf); height: 6px; margin: 10px 0 4px; cursor: pointer; }
+    .commentary-box {
+      margin-top: 10px; background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #D97706;
+      border-radius: 12px; padding: 11px 12px;
+    }
+    .commentary-head { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: #92400E; margin-bottom: 4px; }
+    .commentary-text { margin: 0; font-size: 12.5px; color: #451A03; line-height: 1.55; }
+
+    /* Spotlight Cards */
+    .spot-card { border: 1px solid var(--border); border-radius: 14px; padding: 13px; background: #fff; }
+    .spot-card + .spot-card { margin-top: 10px; }
+    .spot-card.highlight { border-color: #5EEAD4; background: #F0FDFA; }
+    .spot-card.danger { border-color: #FECACA; background: #FEF2F2; }
+    .spot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .spot-id { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .spot-name { font-weight: 900; font-size: 14.5px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .spot-jockey { font-size: 11px; color: var(--muted); }
+    .spot-metrics { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; font-size: 11px; }
+    .metric-tag { background: #F1F5F9; padding: 3px 7px; border-radius: 6px; font-weight: 700; color: #334155; }
+    .spot-body { margin: 0 0 8px; font-size: 12.5px; color: #334155; line-height: 1.6; }
+    .spot-weak {
+      font-size: 11.5px; background: rgba(255,255,255,0.85); border: 1px dashed #CBD5E1;
+      border-radius: 8px; padding: 7px 9px; color: #475569;
+    }
+
+    /* Unified Newspaper Race Card */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .horse-list { display: flex; flex-direction: column; gap: 7px; }
+    .horse-row { background: #fff; border: 1px solid var(--border); border-radius: 13px; overflow: hidden; transition: border-color 0.15s; }
+    .horse-row.open { border-color: var(--turf); box-shadow: 0 4px 14px rgba(15, 118, 110, 0.1); }
+    .horse-summary { width: 100%; border: none; background: transparent; text-align: left; font-family: inherit; padding: 11px 12px; cursor: pointer; display: block; }
+    .hr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hr-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .hr-name-block { min-width: 0; }
+    .hr-name { font-weight: 800; font-size: 13.8px; color: var(--ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .hr-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .hr-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+    .hr-odds-line { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; }
+    .hr-fair { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .hr-short { margin-top: 6px; font-size: 11.5px; color: #475569; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hr-chevron { font-size: 11px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+    .horse-row.open .hr-chevron { transform: rotate(180deg); }
+
+    .horse-detail { display: none; padding: 0 12px 12px; border-top: 1px dashed var(--border); background: #F8FAFC; }
+    .horse-row.open .horse-detail { display: block; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .d-stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .d-label { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .d-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .prob-bar-bg { height: 5px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .prob-bar-fill { height: 100%; background: var(--turf); border-radius: 999px; }
+
+    /* Newspaper Info Blocks inside Accordion */
+    .news-block {
+      margin-top: 8px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    }
+    .news-title { font-size: 11px; font-weight: 800; color: var(--turf-dark); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
+    .news-text { font-size: 11.8px; color: #334155; line-height: 1.5; }
+    .run-row {
+      display: flex; align-items: center; gap: 7px; padding: 6px 0; border-top: 1px dashed #E2E8F0; font-size: 11.2px;
+    }
+    .run-row:first-of-type { border-top: none; padding-top: 2px; }
+    .fin-badge {
+      width: 24px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 11px; flex-shrink: 0;
+    }
+    .fin-1 { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .fin-2 { background: #DBEAFE; color: #1E40AF; border: 1px solid #60A5FA; }
+    .fin-3 { background: #FFEDD5; color: #9A3412; border: 1px solid #FB923C; }
+    .fin-o { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .run-main { flex: 1; min-width: 0; }
+    .run-race { font-weight: 800; color: var(--ink); }
+    .run-meta { color: var(--muted); font-size: 10.5px; }
+
+    .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    /* Portfolio */
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .kpi-label { font-size: 10.2px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 16px; font-weight: 900; color: var(--ink); margin-top: 2px; }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.turf { color: var(--turf); }
+    .kpi-val.amber { color: var(--amber); }
+
+    .ticket-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 7px; }
+    .ticket-card + .ticket-card { margin-top: 8px; }
+    .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ticket-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+    .role-main { background: var(--turf-soft); color: var(--turf-dark); }
+    .role-val { background: var(--blue-soft); color: #1E40AF; }
+    .role-bom { background: var(--amber-soft); color: #92400E; }
+    .ticket-type { font-weight: 800; font-size: 13px; }
+    .ticket-stake { font-size: 15px; font-weight: 900; color: var(--ink); }
+    .ticket-mid {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      font-size: 11.8px; color: #334155; background: #F8FAFC; padding: 7px 10px; border-radius: 9px;
+    }
+    .ticket-note { font-size: 11.5px; color: var(--muted); }
+
+    /* Checker & Recommender */
+    .pad-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0; }
+    .pad-btn {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 7px 2px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit; transition: all 0.12s; min-height: 52px;
+    }
+    .pad-btn.selected {
+      border-color: var(--turf); background: var(--turf-pale);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25); transform: translateY(-1px);
+    }
+    .pad-name { font-size: 9px; color: #475569; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .odds-input-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+      background: #F8FAFC; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .odds-input {
+      width: 100px; padding: 8px 10px; border: 1.5px solid #CBD5E1; border-radius: 9px;
+      font-size: 15px; font-weight: 800; font-family: inherit; text-align: right; color: var(--ink); background: #fff;
+    }
+    .odds-input:focus { outline: none; border-color: var(--turf); }
+
+    .result-panel { margin-top: 12px; border-radius: 14px; padding: 14px; border: 1.5px solid var(--border); background: #F8FAFC; }
+    .result-panel.judge-S { background: #ECFDF5; border-color: #34D399; }
+    .result-panel.judge-A { background: #EFF6FF; border-color: #60A5FA; }
+    .result-panel.judge-B { background: #F8FAFC; border-color: #94A3B8; }
+    .result-panel.judge-C { background: #FFFBEB; border-color: #FBBF24; }
+    .result-panel.judge-D { background: #FEF2F2; border-color: #F87171; }
+
+    .be-hero {
+      background: #FFFFFF; border: 1.5px solid #99F6E4; border-radius: 12px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .be-big { font-size: 20px; font-weight: 900; color: var(--turf); }
+
+    .ev-meter { height: 10px; background: #E2E8F0; border-radius: 999px; position: relative; overflow: hidden; margin: 8px 0; }
+    .ev-meter-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .ev-meter-mark { position: absolute; top: 0; bottom: 0; left: 66.7%; width: 2px; background: #0F172A; }
+
+    .style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 8px 0 12px; }
+    .style-card {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 12px; padding: 10px 6px;
+      text-align: center; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .style-card.active { border-color: var(--turf); background: var(--turf-pale); color: var(--turf-dark); }
+    .style-emoji { font-size: 20px; display: block; margin-bottom: 3px; }
+    .style-title { font-size: 12px; font-weight: 800; display: block; }
+    .style-desc { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .form-label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
+    .select-box {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #CBD5E1;
+      background: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--ink);
+    }
+
+    /* Bottom Sticky Mobile Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0);
+      box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
+    }
+    .bottom-nav-inner { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .bnav-item {
+      text-decoration: none; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 8px 2px 7px;
+      font-size: 10.5px; font-weight: 700; gap: 2px; transition: color 0.15s;
+    }
+    .bnav-item span.ico { font-size: 17px; line-height: 1; }
+    .bnav-item.active { color: var(--turf); }
+    .note-muted { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sticky Header + Master Pace Switch -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" id="hdrGrade">GⅠ</span>
+        <div style="min-width:0">
+          <div class="brand-title" id="hdrTitle"></div>
+          <div class="brand-sub" id="hdrSub"></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><a href="../../index.html" style="font-size:10.5px;font-weight:800;color:#0F766E;text-decoration:none;background:#F0FDFA;border:1px solid #99F6E4;padding:3px 8px;border-radius:999px;">← 一覧</a><span class="proto-pill" id="hdrVer"></span></div>
+    </div>
+    <div class="master-bar">
+      <div class="master-switch" role="tablist" aria-label="展開マスタースイッチ" id="masterSwitchBar"></div>
+    </div>
+  </header>
+
+  <div id="syncToast" class="sync-toast"></div>
+
+  <main class="app-wrap">
+    <!-- Hero Summary -->
+    <section id="heroCard" class="hero">
+      <div class="hero-meta" id="heroMeta"></div>
+      <h1 id="heroTitle"></h1>
+      <p class="hero-lead" id="heroLead"></p>
+      <div style="font-size:10.5px;font-weight:800;color:#CCFBF1;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+        <span id="heroPickCaption"></span>
+        <span>公式印はAI標準基準</span>
+      </div>
+      <div class="hero-picks" id="heroPicks"></div>
+    </section>
+
+    <!-- 1. ストーリー＆3区間ラップ理論 -->
+    <section id="story" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">📖</div>
+          <div>
+            <h2 class="sec-title">展開ストーリー＆3区間ラップ</h2>
+            <div class="sec-sub">上部スイッチで全セクションの勝率・買い目安が連動</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card">
+        <div class="story-grid" id="storyGrid"></div>
+        <div class="lap-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">📊 3区間ペースイメージ（序盤・中盤・後半）</strong>
+            <span class="note-muted" id="lapCourseSub"></span>
+          </div>
+          <div class="lap-legend" id="lapLegend"></div>
+          <svg id="lapSvg" viewBox="0 0 600 170" style="width:100%;height:auto;display:block;"></svg>
+          <p class="note-muted" id="lapDynamicNote" style="margin:7px 0 0;color:#334155;"></p>
+          <div class="rule-box" id="paceRuleBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 動く展開シミュレーション -->
+    <section id="sim" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">🎬</div>
+          <div>
+            <h2 class="sec-title">動く展開シミュレーション</h2>
+            <div class="sec-sub">3地点の位置取りから隊列と進路を再現</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card">
+        <div class="seg-tabs">
+          <button class="seg-btn active" id="simScenA" onclick="setSimScenario('A')">🔥 型A：消耗差しアニメ</button>
+          <button class="seg-btn" id="simScenB" onclick="setSimScenario('B')">🐎 型B：スロー戦アニメ</button>
+        </div>
+        <div id="simSyncHint" class="note-muted" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;"></div>
+        <div class="sim-canvas-wrap"><canvas id="simCanvas"></canvas></div>
+        <input type="range" id="simRange" class="sim-slider" min="0" max="1600" value="0" step="2" />
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700;" class="tabular">
+          <span>スタート 0m</span>
+          <span id="simDistLabel" style="color:var(--turf);font-weight:900;"></span>
+          <span id="simMaxLabel"></span>
+        </div>
+        <div class="stage-pills" id="stagePills"></div>
+        <div class="sim-controls">
+          <button class="btn btn-primary" id="simPlayBtn" onclick="toggleSimPlay()" style="flex:1.3;">▶ 再生する</button>
+          <button class="btn btn-soft btn-sm" id="simSpeedBtn" onclick="cycleSimSpeed()">速度 1.0x</button>
+          <button class="btn btn-soft btn-sm" id="simLabelBtn" onclick="toggleSimLabels()">印馬名ON</button>
+          <button class="btn btn-soft btn-sm" onclick="jumpSimDist(0)">↺</button>
+        </div>
+        <div class="commentary-box">
+          <div class="commentary-head">
+            <span id="simStageTitle"></span>
+            <span id="simPaceBadge" style="background:#FEF3C7;padding:2px 7px;border-radius:999px;"></span>
+          </div>
+          <p class="commentary-text" id="simCommentary"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 注目馬スポットライト -->
+    <section id="picks" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">🔍</div>
+          <div>
+            <h2 class="sec-title">注目馬スポットライト</h2>
+            <div class="sec-sub">狙い目と「買ってはいけない偽穴馬」</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="seg-tabs" style="margin-bottom:10px;" id="spotTabs"></div>
+      <div id="spotContainer"></div>
+    </section>
+
+    <!-- 4. 競馬新聞・統合出馬表 -->
+    <section id="card" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">🗞️</div>
+          <div>
+            <h2 class="sec-title">競馬新聞・統合出馬表</h2>
+            <div class="sec-sub">タップで血統・騎手相性・直近3走馬柱が開きます</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card" style="padding:12px;">
+        <div class="filter-bar">
+          <button class="btn btn-soft btn-sm active" data-sort="num" onclick="setCardSort('num', this)">馬番順</button>
+          <button class="btn btn-soft btn-sm" data-sort="odds" onclick="setCardSort('odds', this)">人気順</button>
+          <button class="btn btn-soft btn-sm" data-sort="a" onclick="setCardSort('a', this)">AI勝率順</button>
+          <button class="btn btn-soft btn-sm" data-sort="gap" onclick="setCardSort('gap', this)">AI見立て差順</button>
+        </div>
+        <div class="filter-bar" style="margin-bottom:12px;">
+          <button class="btn btn-soft btn-sm active" data-filter="all" onclick="setCardFilter('all', this)">全頭</button>
+          <button class="btn btn-soft btn-sm" data-filter="marked" id="btnFilterMarked" onclick="setCardFilter('marked', this)">公式印あり</button>
+          <button class="btn btn-soft btn-sm" data-filter="high" id="btnFilterHigh" onclick="setCardFilter('high', this)">AI高評価のみ</button>
+          <button class="btn btn-soft btn-sm" data-filter="surge" id="btnFilterSurge" onclick="setCardFilter('surge', this)" style="display:none;">📈 急浮上のみ</button>
+        </div>
+        <div id="horseList" class="horse-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. Geminiお勧め・シンプル買い目（5,000円・厳選5点） -->
+    <section id="portfolio" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">🎯</div>
+          <div>
+            <h2 class="sec-title">Geminiお勧めシンプル5点</h2>
+            <div class="sec-sub">予算5,000円固定・仮オッズなし</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card">
+        <div id="portfolioModeBanner"></div>
+        <div class="kpi-row tabular" id="portfolioKpis"></div>
+        <div id="geminiPortfolioList"></div>
+        <div style="margin-top:12px;background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:10px 12px;" class="note-muted" id="portfolioFootNote"></div>
+      </div>
+    </section>
+
+    <!-- 6. あなたの馬券・妥当性診断（仮オッズ廃止・損益分岐オッズ方式） -->
+    <section id="checker" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">🧪</div>
+          <div>
+            <h2 class="sec-title">あなたの馬券 妥当性診断</h2>
+            <div class="sec-sub">「◯倍以上なら買い！」を即算出・仮オッズなし</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card">
+        <label class="form-label">① 券種を選ぶ</label>
+        <div class="seg-tabs" id="chkTypeTabs">
+          <button class="seg-btn active" onclick="setChkType('win', this)">単勝</button>
+          <button class="seg-btn" onclick="setChkType('place', this)">複勝</button>
+          <button class="seg-btn" onclick="setChkType('umaren', this)">馬連</button>
+          <button class="seg-btn" onclick="setChkType('wide', this)">ワイド</button>
+          <button class="seg-btn" onclick="setChkType('trio', this)">3連複</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">
+          <label class="form-label" style="margin:0;">② 馬番をタップ（<span id="chkNeedText">1頭選択</span>）</label>
+          <button class="btn btn-soft btn-sm" onclick="clearChkSelection()">クリア</button>
+        </div>
+        <div id="chkPad" class="pad-grid"></div>
+        <div id="chkResultArea"></div>
+      </div>
+    </section>
+
+    <!-- 7. 好み別・合理的お勧め馬券ジェネレーター（仮オッズ廃止版） -->
+    <section id="recommender" class="section">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <div class="sec-icon">✨</div>
+          <div>
+            <h2 class="sec-title">好み別・合理的お勧め馬券</h2>
+            <div class="sec-sub">予算・スタイル・推し馬から3〜5点と「買い目安」を提案</div>
+          </div>
+        </div>
+        <span class="mode-badge-inline mb-std js-mode-badge"></span>
+      </div>
+      <div class="card">
+        <label class="form-label">① 予算を選ぶ</label>
+        <div class="filter-bar" id="recBudgetBtns">
+          <button class="btn btn-soft btn-sm" onclick="setRecBudget(1000, this)">1,000円</button>
+          <button class="btn btn-soft btn-sm" onclick="setRecBudget(3000, this)">3,000円</button>
+          <button class="btn btn-soft btn-sm active" onclick="setRecBudget(5000, this)">5,000円</button>
+          <button class="btn btn-soft btn-sm" onclick="setRecBudget(10000, this)">10,000円</button>
+        </div>
+        <label class="form-label" style="margin-top:10px;">② 買い方のスタイル</label>
+        <div class="style-grid">
+          <button class="style-card" onclick="setRecStyle('steady', this)">
+            <span class="style-emoji">🛡️</span>
+            <span class="style-title">堅実・的中重視</span>
+            <span class="style-desc">単複・ワイド中心</span>
+          </button>
+          <button class="style-card active" onclick="setRecStyle('balanced', this)">
+            <span class="style-emoji">⚖️</span>
+            <span class="style-title">バランス重視</span>
+            <span class="style-desc">本線＋評価差上位</span>
+          </button>
+          <button class="style-card" onclick="setRecStyle('dream', this)">
+            <span class="style-emoji">🚀</span>
+            <span class="style-title">一発ロマン</span>
+            <span class="style-desc">穴ワイド＆3連複</span>
+          </button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="form-label" for="recFavHorse">③ 推し馬（軸にしたい馬・任意）</label>
+          <select id="recFavHorse" class="select-box" onchange="runRecommender()">
+            <option value="0">指定なし（AIにお任せ）</option>
+          </select>
+        </div>
+        <div id="recSyncInfo" style="font-size:11.5px;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:10px;color:#334155;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="runRecommender()">✨ この条件で合理的買い目を提案</button>
+        <div id="recOutput" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <footer style="text-align:center;padding:20px 8px 10px;" class="note-muted" id="appFooter"></footer>
+  </main>
+
+  <!-- Bottom Sticky Mobile Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <a href="#sim" class="bnav-item active" data-sec="story,sim"><span class="ico">🎬</span><span>展開</span></a>
+      <a href="#picks" class="bnav-item" data-sec="picks"><span class="ico">🔍</span><span>注目馬</span></a>
+      <a href="#card" class="bnav-item" data-sec="card"><span class="ico">🗞️</span><span>新聞</span></a>
+      <a href="#portfolio" class="bnav-item" data-sec="portfolio"><span class="ico">🎯</span><span>5千円</span></a>
+      <a href="#checker" class="bnav-item" data-sec="checker,recommender"><span class="ico">🧪</span><span>診断</span></a>
+    </div>
+  </nav>
+
+  <script>
+    /* === RACE_DATA_START === */
+    const RACE_DATA = {"version":"v3.2","meta":{"raceId":"202609050611","raceName":"第78回 朝日杯FS","raceFullName":"第78回 朝日杯フューチュリティステークス（GⅠ）","grade":"GⅠ","date":"2026/12/20","venue":"阪神","surface":"芝","distance":1600,"courseDesc":"阪神芝1600m（右外回り・Aコース最終日）","oddsTime":"2026/12/19 17:34","oddsSource":"Yahoo!スポーツ競馬（JRA転載）","k":0.3,"cap":[0.5,1.5],"wA_std":0.6,"wB_std":0.4,"hillZone":[1400,1580],"hillLabel":"▲ 阪神名物 急坂 (高低差1.8m) ▲","wornZoneText":"⚠ 内ラチ傷み＋小雨で重いゾーン","paceRule":"前半800m通過が 47.0秒未満 → 型A（消耗差し）／ 47.5秒以上 → 型B（スロー立ち回り）／ 47.0〜47.4秒 → 中間（JRA公式確定ラップで機械判定）","storyPoints":[{"num":"POINT 01 ／ ペース構造","title":"逃げ・先行勢が激突するフルゲート","body":"ハナ経験馬だけで6頭（2・3・6・7・8・11番）。1番人気⑪ブラッドバローズは過去3勝すべて少頭数スロー単騎逃げだが、今回は内から主張され息の入らない流れになりやすい。"},{"num":"POINT 02 ／ 土曜バイアス","title":"外回り逃げ馬「3戦全滅」","body":"土曜阪神は内回り1200mで逃げ切り連発の一方、朝日杯と同じ外回り（5R・7R・10R）はスローでも逃げ馬が全滅（10着・9着・8着）。Aコース最終日×小雨で外差しが優位。"},{"num":"POINT 03 ／ 新聞データ×連動","title":"ラップ適性・血統・騎手を1枚に統合","body":"全18頭の血統・3走馬柱・騎手コース相性（母数付き）を収録。上部の展開スイッチを動かすと、Python事前計算済みの3状態（k=0.3）へ瞬時に切り替わります。"}],"lapZones":{"labels":["序盤（0〜600m）","中盤（600〜1000m）","後半・急坂（1000〜1600m）"],"A":{"label":"型A：前傾消耗ラップ","scores":[82,74,42],"tags":["速い（先行激化）","息入らず消耗","急坂で前が失速"]},"B":{"label":"型B：後傾スロー瞬発","scores":[42,46,88],"tags":["牽制スロー","十分に息が入る","直線ギアチェンジ"]}}},"modes":{"std":{"btnTitle":"⚖️ AI標準バランス","btnSub":"A 60% : B 40%","badge":"⚖️ AI標準 (60:40)","badgeCls":"mb-std","heroCls":"","chips":["⚖️ AI標準 (A60:B40 / k=0.3)","🌧️ 小雨・良〜稍重","💰 予算 5,000円"],"title":"先行勢が潰れ合う消耗戦。<br>急坂で「持続脚」が突き抜ける。","lead":"土曜阪神外回りは逃げ馬が3戦全滅。市場の知恵とAI展開見立てを保守的に融合（k=0.3）した標準モードでは、万能の◎サトノハクマイと、市場より評価が高い○シェフザーデ・▲レッチュベルク・☆イッペイが中心です。","pickCaption":"AI標準の上位4頭（公式印◎○▲☆・タップで新聞詳細へ）","heroNums":[4,13,17,8],"lapNote":"⚖️ <strong>AI標準（A 60% : B 40%）適用中：</strong>型A（消耗差し）をやや重視しつつ型B（スロー）も4割ケア。上のスイッチで「もし型Aになったら／型Bになったら」の純粋条件付きへ即切替できます。","portBanner":"⚖️ <strong>【公式検証対象】AI標準モード（60:40）の5,000円厳選5点：</strong>全点12/19 17:34実測オッズで構成。的中率35.6%（トリガミなし）・AI見立て回収率100.1%。","portBannerStyle":"background:#F0FDFA;color:#115E59;border:1px solid #99F6E4;"},"A":{"btnTitle":"🔥 型A：消耗・外差し","btnSub":"条件付き 100:0","badge":"🔥 型A：消耗差し (100:0)","badgeCls":"mb-A","heroCls":"theme-A","chips":["🔥 もし型A（前傾消耗）なら","⚡ 前半800m 47.0s未満","📈 差し持続勢が浮上"],"title":"もし前傾消耗戦になったら？<br>持続脚の⑬・⑰・⑧・⑤が急浮上。","lead":"先行争い激化＋傷んだ内ラチで逃げ・先行勢が急坂で止まる条件付きシナリオ。⑪（-12%）や②（-10%）が割り引かれる一方、⑬・⑰・⑧・⑤が軒並み「買い目安オッズ」をクリアして狙い目ゾーンに入ります。","pickCaption":"型A（消耗戦）で狙いたい上位4頭（タップで新聞詳細へ）","heroNums":[13,4,17,8],"lapNote":"🔥 <strong>型A（前傾消耗・100:0）を適用中：</strong>序盤〜中盤で脚を削られ、残り200mの急坂で前が失速する展開。持続型の⑬・⑰・⑧・⑤のAI勝率が+9〜13%浮上しています。","portBanner":"🔥 <strong>【シミュレーション用】型A（消耗差し）の5,000円厳選5点：</strong>前崩れ前提で○⑬・▲⑰・☆⑧へ集中投下（全点実測オッズ・AI見立て回収率112.3%）。","portBannerStyle":"background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;"},"B":{"btnTitle":"🐎 型B：スロー・内前","btnSub":"条件付き 0:100","badge":"🐎 型B：スロー前残り (0:100)","badgeCls":"mb-B","heroCls":"theme-B","chips":["🐎 もし型B（スロー戦）なら","⏱️ 前半800m 47.5s以上","🛡️ ⑪が勝率21.9%で首位"],"title":"もしスロー単騎になったら？<br>⑪ブラッドバローズが主役奪還。","lead":"初距離を警戒してペースが落ち着いた場合の条件付きシナリオ。⑪ブラッドバローズ（+14%・勝率21.9%）と②ブルージェイ（+13%）が急浮上します。ただし人気決着になるため、手元オッズが「買い目安」を上回るか厳しく確認が必要です。","pickCaption":"型B（スロー戦）で浮上する上位4頭（タップで新聞詳細へ）","heroNums":[11,4,2,13],"lapNote":"🐎 <strong>型B（後傾スロー・0:100）を適用中：</strong>前半で息が入り直線の瞬発力勝負。⑪ブラッドバローズと②ブルージェイが+13〜14%浮上し、消耗特化の⑧イッペイは-20%大幅割引になります。","portBanner":"🐎 <strong>【シミュレーション用】型B（スロー前残り）の5,000円案：</strong>⑪・④・②の立ち回り勢へシフト。実オッズ未取得の連系は仮オッズを出さず「買い目安オッズ」のみ表示しています。","portBannerStyle":"background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD;"}},"horses":[{"waku":1,"num":1,"name":"ニシノフランケン","shortName":"ニシノ","jockey":"幸英明","jockeyChange":false,"mark":"","odds":87.5,"pLo":13.0,"pHi":18.4,"placeSig":"中立","sA":0.01,"sB":0.003,"style":"後方","lapTag":"消耗○ / 瞬発×","train":"12/16栗東CW(稍) 6F82.8-1F11.2 ゴール前仕掛け・併せ先着（報知評価B）","wt":"438(0)","short":"最終CW大幅短縮も1勝C連続着外で力不足。","weak":"能力差が大きくGⅠでは展開待ちでも厳しい。","pedigree":{"sire":"タニノフランケル","bms":"エピファネイア","dam":"ニシノカグラ","note":"データ少（産駒母数不足）","missing":true},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":92,"winRate":4.3,"top3Rate":21.7,"lowSample":false,"satRecord":"0-0-0-8（芝0-0-0-5/ダ0-0-0-3）","isOtherVenue":false,"satHot":false},"runs":[{"race":"百日草特別(1勝)","track":"東京芝2000","going":"良","finish":5,"passing":"8-8-8","last3f":34.1,"diff":1.0},{"race":"紫菊賞(1勝)","track":"京都芝2000","going":"良","finish":4,"passing":"6-6-6-6","last3f":33.6,"diff":0.1},{"race":"2歳未勝利","track":"小倉芝1800","going":"稍重","finish":1,"passing":"10-10-7-7","last3f":35.7,"diff":-0.4}]},{"waku":1,"num":2,"name":"ブルージェイ","shortName":"ブルー","jockey":"C.ルメール","jockeyChange":false,"mark":"","odds":6.1,"pLo":2.1,"pHi":2.8,"placeSig":"中立","sA":0.055,"sB":0.135,"style":"先行","lapTag":"消耗× / 瞬発◎","train":"12/16美浦W(稍) 6F83.8-1F12.0 馬なり・併せ同入、折り合い良（報知評価A）","wt":"464(+4)","short":"無傷3連勝＆ルメールも、初1600mと急坂×内枠先行が割高。","weak":"3勝の着差が0.5→0.1→ハナと縮小。消耗戦の急坂が壁。","pedigree":{"sire":"シスキン","bms":"ネオユニヴァース","dam":"ネオフレグランス","note":"父阪神芝1600複勝率38.5%(13走・勝率15.4%)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":31,"winRate":25.8,"top3Rate":61.3,"lowSample":false,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"京王杯2歳S(G2)","track":"東京芝1400","going":"良","finish":1,"passing":"2-1","last3f":35.1,"diff":0.0},{"race":"クローバー賞(OP)","track":"札幌芝1500","going":"良","finish":1,"passing":"3-4-4","last3f":35.3,"diff":-0.1},{"race":"2歳新馬","track":"札幌芝1500","going":"稍重","finish":1,"passing":"1-1-1","last3f":35.4,"diff":-0.5}]},{"waku":2,"num":3,"name":"レゾルーティオ","shortName":"レゾル","jockey":"西村淳也","jockeyChange":false,"mark":"","odds":148.8,"pLo":20.1,"pHi":28.5,"placeSig":"中立","sA":0.005,"sB":0.004,"style":"先行","lapTag":"消耗△ / 瞬発△","train":"12/16栗東坂路(稍) 4F56.3-1F13.5 馬なり・余力残し（報知評価B）","wt":"460(+8)","short":"超スロー未勝利逃げVから約5か月ぶり。大幅格上挑戦。","weak":"テンで主張してもGⅠペースでは直線で失速濃厚。","pedigree":{"sire":"サトノクラウン","bms":"ダイワメジャー","dam":"ヴィレンスクラフト","note":"父阪神芝1600複勝率22.2%(36走・勝率5.6%)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":68,"winRate":7.4,"top3Rate":35.3,"lowSample":false,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"2歳未勝利","track":"新潟芝1800","going":"良","finish":1,"passing":"1-1","last3f":33.2,"diff":-0.1},{"race":"2歳未勝利","track":"福島芝1800","going":"稍重","finish":3,"passing":"3-4-3-3","last3f":35.7,"diff":0.4},{"race":"2歳新馬","track":"阪神芝1400","going":"稍重","finish":4,"passing":"4-4","last3f":35.2,"diff":0.6}]},{"waku":2,"num":4,"name":"サトノハクマイ","shortName":"サトノ","jockey":"戸崎圭太","jockeyChange":false,"mark":"◎","odds":5.0,"pLo":1.7,"pHi":2.2,"placeSig":"中立","sA":0.22,"sB":0.19,"style":"好位","lapTag":"消耗◎ / 瞬発○","train":"12/16美浦坂路(良) 4F52.6-1F11.8 馬なり・3頭併せ同入、最速タイ（報知最高評価G）","wt":"460(+6)","short":"調教G評価・中山重馬場V・サウジRC不利クビ差2着。両展開対応の本命。","weak":"初の関西輸送で444kg以下(-10kg超)の馬体減、または不良馬場で最内極悪化。","pedigree":{"sire":"シルバーステート","bms":"Pivotal","dam":"ポールポジション2","note":"父阪神芝1600で6勝・複勝率19.7%(61走)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":10,"winRate":0.0,"top3Rate":20.0,"lowSample":true,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"サウジアラビアRC(G3)","track":"東京芝1600","going":"良","finish":2,"passing":"3-4","last3f":34.0,"diff":0.0},{"race":"2歳新馬","track":"中山芝1600","going":"重","finish":1,"passing":"2-2-2","last3f":34.9,"diff":-0.3}]},{"waku":3,"num":5,"name":"ブレイクソロ","shortName":"ブレイ","jockey":"横山武史","jockeyChange":false,"mark":"△","odds":41.8,"pLo":7.3,"pHi":10.2,"placeSig":"中立","sA":0.035,"sB":0.015,"style":"中団","lapTag":"消耗◎ / 瞬発×","train":"12/16美浦坂路(良) 4F54.3-1F12.2 馬なり・併せ同入、反応良化（報知評価A）","wt":"556(-4)","short":"560kg級巨漢パワー型。前傾ベゴニア賞2着＆坂路良化の消耗穴馬。","weak":"関西輸送で546kg以下(-14kg超)の馬体減、または雨なしの高速キレ比べ。","pedigree":{"sire":"コントレイル","bms":"Dubawi","dam":"ミスドバウィ","note":"JRA-VAN高評価、母外国産・母父Dubawiで適性高","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":21,"winRate":4.8,"top3Rate":42.9,"lowSample":true,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"ベゴニア賞(1勝)","track":"東京芝1600","going":"良","finish":2,"passing":"7-7","last3f":34.0,"diff":0.2},{"race":"2歳新馬","track":"東京芝1600","going":"良","finish":1,"passing":"6-5","last3f":33.7,"diff":0.0}]},{"waku":3,"num":6,"name":"ロンドンガーズ","shortName":"ロンド","jockey":"川田将雅","jockeyChange":true,"mark":"","odds":62.3,"pLo":11.1,"pHi":15.7,"placeSig":"中立","sA":0.004,"sB":0.009,"style":"先行","lapTag":"消耗× / 瞬発△","train":"12/16栗東CW(稍) 4F51.9-1F11.7 馬なり・併せ先着、反応良好（報知評価B）","wt":"456(+8)","short":"川田代打で106倍→62倍へ過剰反応。重賞2戦大敗・逃げ依存。","weak":"逃げられないと脆く、初の1600m＋道悪大敗歴が重い。","pedigree":{"sire":"グレーターロンドン","bms":"Stroll","dam":"スカイランダーガール","note":"父阪神芝1600複勝率36.8%(19走・勝率15.8%)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13相当（過去3年・12/16更新）","starts":70,"winRate":14.3,"top3Rate":47.1,"lowSample":false,"satRecord":"2-2-0-4（芝2-2-0-1/ダ0-0-0-3）","isOtherVenue":false,"satHot":true},"runs":[{"race":"京王杯2歳S(G2)","track":"東京芝1400","going":"良","finish":8,"passing":"3-2","last3f":35.9,"diff":0.9},{"race":"もみじS(OP)","track":"京都芝1400","going":"良","finish":1,"passing":"1-1","last3f":33.9,"diff":0.0},{"race":"函館2歳S(G3)","track":"函館芝1200","going":"重","finish":12,"passing":"4-4","last3f":37.5,"diff":1.7}]},{"waku":4,"num":7,"name":"ティフォシ","shortName":"ティフ","jockey":"M.デムーロ","jockeyChange":false,"mark":"","odds":116.7,"pLo":14.0,"pHi":19.8,"placeSig":"中立","sA":0.012,"sB":0.004,"style":"先行","lapTag":"消耗○ / 瞬発×","train":"12/16栗東坂路(稍) 4F54.3-1F13.2 強め・併せクビ先着（報知評価B）","wt":"480(+4)","short":"阪神1800稍重勝ちの適性あるが、切れ味と最終調教が劣勢。","weak":"終いの決め手不足でGⅠのスピード対応が課題。","pedigree":{"sire":"サリオス","bms":"ゼンノロブロイ","dam":"ブランダルジャン","note":"トニービン内包(望田診断)、父初年度で産駒母数少(4走)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":51,"winRate":9.8,"top3Rate":31.4,"lowSample":false,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"東スポ杯2歳S(G2)","track":"東京芝1800","going":"良","finish":9,"passing":"2-2-2","last3f":33.8,"diff":0.7},{"race":"2歳未勝利","track":"阪神芝1800","going":"稍重","finish":1,"passing":"1-2","last3f":34.4,"diff":-0.3},{"race":"2歳新馬","track":"中京芝1600","going":"良","finish":2,"passing":"4-3-3","last3f":33.3,"diff":0.0}]},{"waku":4,"num":8,"name":"イッペイ","shortName":"イッペ","jockey":"浜中俊","jockeyChange":false,"mark":"☆","odds":19.3,"pLo":3.5,"pHi":4.9,"placeSig":"中立","sA":0.095,"sB":0.035,"style":"好位〜中団","lapTag":"消耗◎ / 瞬発×","train":"12/16栗東CW(稍) 7F99.4(6F82.8)-1F11.7 末強め・併せ同入（報知評価B）","wt":"500(+14)","short":"【消耗戦特化】京都1800レコードV＆稍重〜重連対100%。タフ戦で激走。","weak":"スローのキレ比べでは割引。また当日498kg以上(+12kg超)の太め残り。","pedigree":{"sire":"エフフォーリア","bms":"Unusual Heat","dam":"ゴールデンドックエー","note":"しぶとい1800型で渋った馬場向き、コース◎(望田診断)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":38,"winRate":10.5,"top3Rate":21.1,"lowSample":false,"satRecord":"2-0-0-3（芝1-0-0-1/ダ1-0-0-2）","isOtherVenue":false,"satHot":true},"runs":[{"race":"萩S(L)","track":"京都芝1800","going":"稍重","finish":1,"passing":"3-3","last3f":34.1,"diff":-0.1},{"race":"2歳未勝利","track":"京都芝1800","going":"良","finish":1,"passing":"1-1","last3f":34.6,"diff":0.0},{"race":"2歳未勝利","track":"札幌芝2000","going":"良","finish":3,"passing":"7-7-8-6","last3f":35.7,"diff":0.5}]},{"waku":5,"num":9,"name":"カレンハウ","shortName":"カレン","jockey":"松若風馬","jockeyChange":false,"mark":"","odds":43.7,"pLo":6.3,"pHi":8.8,"placeSig":"中立","sA":0.008,"sB":0.018,"style":"先行","lapTag":"消耗× / 瞬発○","train":"12/16栗東坂路(稍) 4F56.5-1F13.0 末強め・リズム重視調整（報知評価B）","wt":"460(+4)","short":"秋明菊賞32.8秒も1200〜1400mピッチ走法でマイル距離不安。","weak":"母似の短距離型でマイル対応が鍵。最終坂路も平凡。","pedigree":{"sire":"サングレーザー","bms":"ロードカナロア","dam":"カレンモエ","note":"母似の短距離型で1400最適、マイル対応が鍵(望田診断)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":68,"winRate":10.3,"top3Rate":23.5,"lowSample":false,"satRecord":"0-0-0-9（芝0-0-0-5/ダ0-0-0-4）","isOtherVenue":false,"satHot":false},"runs":[{"race":"秋明菊賞(1勝)","track":"京都芝1400","going":"良","finish":1,"passing":"2-3","last3f":32.8,"diff":-0.2},{"race":"もみじS(OP)","track":"京都芝1400","going":"良","finish":3,"passing":"3-3","last3f":33.5,"diff":0.0},{"race":"ダリア賞(OP)","track":"新潟芝1400","going":"良","finish":3,"passing":"3-3","last3f":34.2,"diff":0.5}]},{"waku":5,"num":10,"name":"トウシンマジック","shortName":"トウシ","jockey":"武豊","jockeyChange":false,"mark":"","odds":12.5,"pLo":4.4,"pHi":6.1,"placeSig":"薄い","sA":0.035,"sB":0.05,"style":"中団","lapTag":"消耗× / 瞬発○","train":"12/16美浦坂路(良) 4F55.2-1F12.7 馬なり・単走軽め調整（報知評価B）","wt":"484(+8)","short":"新潟平坦超スロー専科。初右回り・急坂・渋化馬場で割高。","weak":"新潟2歳Sで先着された17番とオッズ差が僅かで妙味薄。","pedigree":{"sire":"モズアスコット","bms":"エンパイアメーカー","dam":"トウシンハンター","note":"父阪神芝1600勝率18.2%・複勝率27.3%(22走)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":66,"winRate":9.1,"top3Rate":28.8,"lowSample":false,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"新潟2歳S(G3)","track":"新潟芝1600","going":"良","finish":2,"passing":"4-4","last3f":33.0,"diff":0.2},{"race":"2歳新馬","track":"新潟芝1600","going":"良","finish":1,"passing":"6-6","last3f":32.8,"diff":0.0}]},{"waku":6,"num":11,"name":"ブラッドバローズ","shortName":"ブラッ","jockey":"松山弘平","jockeyChange":false,"mark":"△","odds":3.8,"pLo":1.7,"pHi":2.2,"placeSig":"中立","sA":0.09,"sB":0.24,"style":"逃げ","lapTag":"消耗△ / 瞬発◎","train":"12/16栗東坂路(稍) 4F56.1-1F12.7 馬なり・単走力強い脚取り（報知評価A）","wt":"467(+5)","short":"プレR111＆阪神1600m2勝の最上位格。スロー単騎なら主役、消耗戦は割高。","weak":"過去3勝はすべて少頭数スロー単騎逃げ。ハイペース＆雨で失速リスク。","pedigree":{"sire":"サートゥルナーリア","bms":"ディープインパクト","dam":"パールズシャイン","note":"JRA-VAN1番手評価、前年覇者同父で阪神マイル適性高","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":106,"winRate":9.4,"top3Rate":28.3,"lowSample":false,"satRecord":"1-2-1-6（芝1-1-0-4/ダ0-1-1-2）","isOtherVenue":false,"satHot":false},"runs":[{"race":"デイリー杯2歳S(G2)","track":"京都芝1600","going":"良","finish":1,"passing":"1-1","last3f":33.9,"diff":-0.1},{"race":"野路菊S(OP)","track":"阪神芝1600","going":"良","finish":1,"passing":"1-1","last3f":33.0,"diff":-0.2},{"race":"2歳新馬","track":"阪神芝1600","going":"良","finish":1,"passing":"1-1","last3f":34.0,"diff":-0.2}]},{"waku":6,"num":12,"name":"ラスゲアード","shortName":"ラスゲ","jockey":"北村友一","jockeyChange":false,"mark":"","odds":12.0,"pLo":3.1,"pHi":4.2,"placeSig":"中立","sA":0.02,"sB":0.045,"style":"先行","lapTag":"消耗× / 瞬発○","train":"12/16栗東CW(稍) 5F69.0-1F11.9 ゴール前気合付け・併せ同入、俊敏（報知評価A）","wt":"456(-8)","short":"超スロー新馬戦(61.5秒)のみ＆負かした相手未好走。偽穴筆頭。","weak":"調教後-8kg、初の急坂・ハイペースで12.0倍は過剰人気。","pedigree":{"sire":"ポエティックフレア","bms":"トワイニング","dam":"バイラオーラ","note":"父阪神芝1600複勝率29.4%(17走・未勝利)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":73,"winRate":9.6,"top3Rate":35.6,"lowSample":false,"satRecord":"2-0-1-5（芝0-0-1-3/ダ2-0-0-2）","isOtherVenue":false,"satHot":true},"runs":[{"race":"2歳新馬","track":"京都芝1600","going":"良","finish":1,"passing":"2-2","last3f":33.8,"diff":-0.4}]},{"waku":7,"num":13,"name":"シェフザーデ","shortName":"シェフ","jockey":"岩田望来","jockeyChange":false,"mark":"○","odds":6.9,"pLo":2.1,"pHi":2.7,"placeSig":"中立","sA":0.21,"sB":0.125,"style":"好位差し","lapTag":"消耗◎ / 瞬発△","train":"12/16栗東坂路(稍) 4F55.1-1F12.5 馬なり・単走軸ぶれず力強い（報知評価A）","wt":"454(0)","short":"デイリー杯0.1差の再加速脚×岩田望来(阪神1600複40%)。消耗戦の主役。","weak":"444kg以下(-10kg超)の馬体減、パドック過度発汗、極端なスロー内前残り。","pedigree":{"sire":"シルバーステート","bms":"キングヘイロー","dam":"スルターナ","note":"父阪神芝1600で6勝・複勝率19.7%(61走)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":108,"winRate":17.6,"top3Rate":39.8,"lowSample":false,"satRecord":"1-0-2-6（芝1-0-1-3/ダ0-0-1-3）","isOtherVenue":false,"satHot":false},"runs":[{"race":"デイリー杯2歳S(G2)","track":"京都芝1600","going":"良","finish":2,"passing":"2-3","last3f":33.8,"diff":0.1},{"race":"2歳新馬","track":"京都芝1400","going":"良","finish":1,"passing":"5-3","last3f":33.9,"diff":-0.5}]},{"waku":7,"num":14,"name":"ボーデコール","shortName":"ボーデ","jockey":"津村明秀","jockeyChange":false,"mark":"△","odds":16.8,"pLo":3.6,"pHi":5.0,"placeSig":"中立","sA":0.045,"sB":0.04,"style":"先行","lapTag":"消耗○ / 瞬発○","train":"12/16美浦W(稍) 6F82.8-1F11.8 馬なり・3頭併せ、陣営高評価（報知評価B）","wt":"462(+6)","short":"1400m無傷2連勝・調教良好も、初1600m＆相手強化がカギ。","weak":"一気の相手強化と1F延長。鞍上の阪神芝1600m実績は10戦0連対。","pedigree":{"sire":"イスラボニータ","bms":"ディープインパクト","dam":"エレベル","note":"JRA-VAN高評価、仏牝系で阪神マイル適性互角","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":10,"winRate":0.0,"top3Rate":0.0,"lowSample":true,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"2歳1勝クラス","track":"東京芝1400","going":"良","finish":1,"passing":"5-5","last3f":33.2,"diff":-0.2},{"race":"2歳新馬","track":"新潟芝1400","going":"良","finish":1,"passing":"3-4","last3f":34.4,"diff":-0.5}]},{"waku":7,"num":15,"name":"ホウキフジ","shortName":"ホウキ","jockey":"原優介","jockeyChange":false,"mark":"","odds":147.8,"pLo":20.3,"pHi":28.8,"placeSig":"中立","sA":0.004,"sB":0.003,"style":"先行(前走B)","lapTag":"消耗△ / 瞬発×","train":"12/16栗東坂路(稍) 4F60.7-1F15.2 馬なり・中1週で15-15軽め（報知評価B）","wt":"462(+10)","short":"ブリンカー着用で未勝利勝ちも中1週。新馬で13番に2.2秒差。","weak":"力関係・臨戦過程ともにGⅠでは厳しい。","pedigree":{"sire":"Baaeed","bms":"Medaglia d'Oro","dam":"Fiducia","note":"データ少（産駒母数不足）","missing":true},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":2,"winRate":0.0,"top3Rate":0.0,"lowSample":true,"satRecord":"他場騎乗（中山騎乗）","isOtherVenue":true,"satHot":false},"runs":[{"race":"2歳未勝利","track":"中京芝1600","going":"良","finish":1,"passing":"3-4-3","last3f":34.9,"diff":0.0},{"race":"2歳新馬","track":"京都芝1400","going":"良","finish":15,"passing":"16-16","last3f":34.6,"diff":2.2}]},{"waku":8,"num":16,"name":"レッドレヴェリー","shortName":"レッド","jockey":"吉村誠之助","jockeyChange":false,"mark":"","odds":209.1,"pLo":23.9,"pHi":33.9,"placeSig":"中立","sA":0.003,"sB":0.002,"style":"中団","lapTag":"消耗△ / 瞬発×","train":"12/16栗東CW(稍) 4F54.0-1F11.8 馬なり・併せ1馬身先着（報知評価B）","wt":"462(+8)","short":"ダート1勝馬。芝は新馬7着のみでGⅠ芝では力不足。","weak":"芝のスピード適性が未知でGⅠの壁が厚い。","pedigree":{"sire":"オルフェーヴル","bms":"キャプテントゥーレ","dam":"ステイホット","note":"父阪神芝1600勝率13.2%(38走)、トニービン内包","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":73,"winRate":6.8,"top3Rate":21.9,"lowSample":false,"satRecord":"0-1-0-7（芝0-0-0-4/ダ0-1-0-3）","isOtherVenue":false,"satHot":false},"runs":[{"race":"カトレアS(OP)","track":"東京ダ1600","going":"良","finish":7,"passing":"7-8","last3f":37.0,"diff":1.3},{"race":"2歳未勝利","track":"東京ダ1400","going":"良","finish":1,"passing":"7-7","last3f":37.0,"diff":-0.1},{"race":"2歳未勝利","track":"京都ダ1400","going":"良","finish":8,"passing":"7-7","last3f":38.7,"diff":1.7}]},{"waku":8,"num":17,"name":"レッチュベルク","shortName":"レッチ","jockey":"坂井瑠星","jockeyChange":false,"mark":"▲","odds":10.8,"pLo":3.1,"pHi":4.2,"placeSig":"中立","sA":0.135,"sB":0.075,"style":"差し","lapTag":"消耗◎ / 瞬発○","train":"12/16美浦W(稍) 6F84.7-1F11.8 馬なり・単走順調仕上がり（報知評価A）","wt":"484(+6)","short":"東京稍重3馬身差＆新潟2歳S上り32.8秒。大外17番×坂井瑠星で一撃。","weak":"スローのイン立ち回り決着。492kg以上の太め・468kg以下の輸送減り。","pedigree":{"sire":"インディチャンプ","bms":"Galileo","dam":"リヴィア","note":"父阪神芝1600勝率28.6%・複勝率35.7%(14走)","missing":false},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":90,"winRate":13.3,"top3Rate":31.1,"lowSample":false,"satRecord":"2-0-1-7（芝1-0-0-5/ダ1-0-1-2）","isOtherVenue":false,"satHot":true},"runs":[{"race":"新潟2歳S(G3)","track":"新潟芝1600","going":"良","finish":1,"passing":"5-4","last3f":32.8,"diff":-0.2},{"race":"2歳新馬","track":"東京芝1600","going":"稍重","finish":1,"passing":"3-3","last3f":33.7,"diff":-0.5}]},{"waku":8,"num":18,"name":"ディープリメンバー","shortName":"ディー","jockey":"古川吉洋","jockeyChange":false,"mark":"","odds":58.2,"pLo":9.5,"pHi":13.4,"placeSig":"中立","sA":0.014,"sB":0.007,"style":"中団","lapTag":"消耗○ / 瞬発×","train":"12/16栗東CW(稍) 4F52.7-1F11.6 馬なり・単走余力十分（報知評価B）","wt":"450(+2)","short":"終い鋭く連続1人気連対も、大外18番・初重賞で評価は抑えめ。","weak":"相手が一気に強化される大外枠で前崩れの助けが必要。","pedigree":{"sire":"ダノンキングリー","bms":"ノヴェリスト","dam":"ノスタルジア","note":"データ少（産駒母数不足）","missing":true},"jockeyStats":{"period":"2023-02-11〜2026-12-13（過去3年）","starts":32,"winRate":3.1,"top3Rate":18.8,"lowSample":false,"satRecord":"0-0-1-3（芝0-0-1-2/ダ0-0-0-1）","isOtherVenue":false,"satHot":false},"runs":[{"race":"2歳未勝利","track":"京都芝1800","going":"良","finish":1,"passing":"3-2","last3f":34.9,"diff":-0.4},{"race":"2歳新馬","track":"京都芝1600","going":"良","finish":2,"passing":"8-8","last3f":34.3,"diff":0.2}]}],"probs":{"q":{"win":[0.009088,0.130356,0.005344,0.159034,0.019023,0.012764,0.006814,0.041201,0.018196,0.063614,0.209256,0.066264,0.115242,0.047332,0.00538,0.003803,0.073627,0.013663],"top3":[0.048303,0.350293,0.032395,0.400726,0.084477,0.062441,0.038881,0.151469,0.081679,0.209384,0.477986,0.215783,0.321559,0.168066,0.03256,0.025117,0.233138,0.065742],"umaren":[0.00318,0.000159,0.003891,0.000506,0.000351,0.000198,0.001041,0.000486,0.001573,0.005178,0.001636,0.002811,0.001187,0.00016,0.000117,0.001812,0.000373,0.001996,0.043364,0.006117,0.004292,0.002469,0.012253,0.005879,0.018232,0.056914,0.018932,0.031792,0.013902,0.002008,0.001483,0.020872,0.004558,0.002446,0.000314,0.000217,0.000122,0.000648,0.000301,0.000983,0.003262,0.001022,0.001763,0.00074,9.8e-05,7.2e-05,0.001133,0.000231,0.007469,0.005246,0.003024,0.014924,0.00718,0.02217,0.068834,0.023018,0.038565,0.016924,0.00246,0.001819,0.025366,0.005571,0.000689,0.00039,0.002024,0.000951,0.003048,0.009908,0.003169,0.005414,0.002305,0.000316,0.000232,0.003505,0.000732,0.00027,0.001412,0.000661,0.00213,0.006972,0.002215,0.003796,0.001609,0.000218,0.00016,0.002451,0.000508,0.000805,0.000375,0.001219,0.004029,0.001267,0.002182,0.000918,0.000123,9e-05,0.001404,0.000288,0.001944,0.006156,0.019723,0.006397,0.010862,0.004669,0.000652,0.00048,0.007067,0.001501,0.002929,0.009526,0.003045,0.005204,0.002214,0.000303,0.000222,0.003367,0.000703,0.02923,0.009563,0.016176,0.006995,0.000989,0.000728,0.010557,0.002264,0.030341,0.050659,0.02235,0.003281,0.002429,0.033415,0.007401,0.016799,0.007269,0.001029,0.000758,0.010967,0.002354,0.012327,0.001773,0.001309,0.018525,0.004032,0.000744,0.000548,0.008028,0.00171,7.2e-05,0.001139,0.000233,0.00084,0.00017,0.002605],"wide":[0.011919,0.000883,0.014065,0.002425,0.001759,0.001069,0.00456,0.002339,0.006538,0.017609,0.006765,0.010751,0.005114,0.000888,0.000678,0.007387,0.001858,0.007979,0.110625,0.020988,0.015443,0.009582,0.03829,0.020281,0.053872,0.136308,0.055634,0.086046,0.042692,0.00802,0.006185,0.060453,0.01627,0.009429,0.001603,0.00116,0.000702,0.003029,0.001546,0.004356,0.011823,0.004508,0.007191,0.003401,0.000583,0.000444,0.004927,0.001226,0.024717,0.018209,0.011316,0.044968,0.023887,0.063146,0.158484,0.065198,0.100523,0.050109,0.009476,0.007313,0.070808,0.01918,0.003169,0.001936,0.008125,0.004201,0.011601,0.030858,0.011998,0.018956,0.009101,0.001612,0.001233,0.013087,0.003344,0.001403,0.005939,0.003058,0.0085,0.022768,0.008793,0.013938,0.006657,0.001166,0.000891,0.009597,0.002431,0.00365,0.001867,0.005243,0.01418,0.005425,0.008639,0.004096,0.000706,0.000538,0.005926,0.001481,0.007845,0.021363,0.055925,0.022082,0.034641,0.016818,0.003045,0.002337,0.024055,0.006264,0.011204,0.029827,0.011588,0.018316,0.008788,0.001554,0.001189,0.012641,0.003227,0.078312,0.031251,0.048794,0.023864,0.004379,0.003367,0.034015,0.008961,0.080832,0.124026,0.062266,0.011883,0.009179,0.087717,0.023977,0.050396,0.024665,0.004532,0.003485,0.035145,0.00927,0.038637,0.007228,0.005571,0.054778,0.014686,0.003418,0.002625,0.026862,0.00702,0.000446,0.004952,0.001232,0.00381,0.000942,0.010116],"trio":[0.000113,0.002069,0.000313,0.000226,0.000137,0.0006,0.000302,0.000877,0.002739,0.00091,0.001513,0.000677,0.000114,8.7e-05,0.001,0.000239,0.000139,1.9e-05,1.3e-05,8e-06,3.8e-05,1.8e-05,5.6e-05,0.000187,5.8e-05,0.0001,4.3e-05,7e-06,5e-06,6.5e-05,1.4e-05,0.000384,0.000277,0.000168,0.000733,0.00037,0.00107,0.003322,0.001109,0.00184,0.000826,0.00014,0.000107,0.001218,0.000293,3.9e-05,2.3e-05,0.000106,5.2e-05,0.000158,0.000513,0.000164,0.000277,0.00012,1.9e-05,1.4e-05,0.000181,4.1e-05,1.6e-05,7.6e-05,3.7e-05,0.000113,0.000372,0.000118,0.0002,8.6e-05,1.4e-05,1e-05,0.00013,2.9e-05,4.6e-05,2.2e-05,6.8e-05,0.000226,7.1e-05,0.000121,5.2e-05,8e-06,6e-06,7.8e-05,1.7e-05,0.000102,0.000305,0.000977,0.000316,0.000532,0.000233,3.8e-05,2.9e-05,0.000348,8.1e-05,0.000152,0.000495,0.000158,0.000267,0.000116,1.8e-05,1.4e-05,0.000174,4e-05,0.001422,0.000465,0.000778,0.000344,5.6e-05,4.3e-05,0.000511,0.00012,0.001474,0.002438,0.0011,0.000188,0.000144,0.001619,0.000393,0.000807,0.000357,5.9e-05,4.5e-05,0.00053,0.000124,0.0006,0.0001,7.7e-05,0.000888,0.000212,4.3e-05,3.3e-05,0.000393,9.1e-05,5e-06,6.5e-05,1.4e-05,4.9e-05,1.1e-05,0.000137,0.001385,0.000207,0.000149,9e-05,0.000398,0.000199,0.000583,0.001837,0.000605,0.00101,0.000449,7.5e-05,5.7e-05,0.000666,0.000158,0.003664,0.002686,0.001663,0.0068,0.003539,0.009754,0.028658,0.010096,0.01635,0.007621,0.001392,0.001074,0.011044,0.002831,0.000411,0.00025,0.001078,0.000547,0.001569,0.004835,0.001626,0.002689,0.001213,0.000208,0.000159,0.001786,0.000434,0.00018,0.000784,0.000396,0.001144,0.00355,0.001186,0.001967,0.000883,0.00015,0.000114,0.001303,0.000314,0.00048,0.000241,0.000703,0.002204,0.000729,0.001214,0.000541,9e-05,6.9e-05,0.000801,0.000191,0.00104,0.002945,0.008938,0.003051,0.005012,0.002285,0.0004,0.000307,0.003346,0.000827,0.001514,0.00467,0.00157,0.002596,0.001171,0.0002,0.000153,0.001724,0.000418,0.012789,0.004407,0.007208,0.003308,0.000586,0.000451,0.004829,0.001207,0.013236,0.02136,0.010009,0.001846,0.001426,0.014469,0.003741,0.007463,0.003427,0.000608,0.000467,0.005002,0.001251,0.005621,0.001015,0.000782,0.008169,0.002074,0.000451,0.000346,0.003757,0.000932,5.7e-05,0.000669,0.000158,0.000514,0.000121,0.001374,0.000254,0.000183,0.000111,0.000486,0.000244,0.000712,0.002231,0.000739,0.00123,0.000549,9.2e-05,7e-05,0.000812,0.000193,2.5e-05,1.5e-05,7e-05,3.4e-05,0.000103,0.00034,0.000108,0.000183,7.9e-05,1.2e-05,9e-06,0.000119,2.7e-05,1.1e-05,5e-05,2.4e-05,7.4e-05,0.000246,7.7e-05,0.000132,5.7e-05,9e-06,7e-06,8.5e-05,1.9e-05,3e-05,1.4e-05,4.5e-05,0.000149,4.6e-05,7.9e-05,3.4e-05,5e-06,4e-06,5.1e-05,1.1e-05,6.7e-05,0.000201,0.00065,0.000209,0.000352,0.000154,2.5e-05,1.9e-05,0.00023,5.3e-05,0.0001,0.000328,0.000104,0.000176,7.6e-05,1.2e-05,9e-06,0.000114,2.6e-05,0.000949,0.000307,0.000517,0.000227,3.7e-05,2.8e-05,0.000339,7.9e-05,0.000984,0.001633,0.000732,0.000124,9.4e-05,0.001081,0.00026,0.000536,0.000236,3.8e-05,2.9e-05,0.000351,8.2e-05,0.000398,6.6e-05,5e-05,0.00059,0.000139,2.8e-05,2.1e-05,0.00026,6e-05,3e-06,4.2e-05,9e-06,3.2e-05,7e-06,9e-05,0.000502,0.000306,0.001313,0.000668,0.001908,0.00585,0.001978,0.003263,0.001477,0.000255,0.000195,0.002171,0.00053,0.000221,0.000956,0.000484,0.001393,0.004301,0.001444,0.00239,0.001077,0.000184,0.000141,0.001586,0.000384,0.000586,0.000295,0.000857,0.002675,0.000889,0.001478,0.000661,0.000111,8.5e-05,0.000977,0.000234,0.001267,0.003572,0.010785,0.003701,0.006064,0.002775,0.000489,0.000375,0.004057,0.001009,0.001842,0.005651,0.001909,0.003151,0.001426,0.000246,0.000188,0.002095,0.000511,0.015407,0.005336,0.008707,0.00401,0.000716,0.00055,0.005844,0.001469,0.015942,0.025666,0.012072,0.002242,0.001733,0.017419,0.004531,0.009014,0.004154,0.000742,0.000571,0.006052,0.001523,0.006798,0.001236,0.000953,0.009863,0.002519,0.000552,0.000424,0.004553,0.001136,7e-05,0.000816,0.000194,0.000628,0.000149,0.001672,3.1e-05,0.00014,6.9e-05,0.000207,0.000671,0.000215,0.000364,0.000159,2.5e-05,1.9e-05,0.000237,5.4e-05,8.4e-05,4.1e-05,0.000125,0.00041,0.00013,0.000221,9.6e-05,1.5e-05,1.1e-05,0.000144,3.3e-05,0.000188,0.000551,0.001744,0.000572,0.000956,0.000424,7e-05,5.3e-05,0.000629,0.000148,0.000277,0.000891,0.000287,0.000484,0.000212,3.4e-05,2.6e-05,0.000317,7.3e-05,0.002529,0.000836,0.001394,0.000621,0.000104,7.9e-05,0.00092,0.000219,0.00262,0.004308,0.001961,0.000342,0.000262,0.002874,0.000708,0.001445,0.000645,0.000108,8.2e-05,0.000954,0.000227,0.001077,0.000184,0.000141,0.001587,0.000384,7.9e-05,6e-05,0.000709,0.000168,9e-06,0.000119,2.7e-05,9.1e-05,2e-05,0.000251,6.1e-05,3e-05,9e-05,0.000297,9.4e-05,0.000159,6.9e-05,1.1e-05,8e-06,0.000103,2.3e-05,0.000135,0.000399,0.001272,0.000414,0.000695,0.000306,5e-05,3.8e-05,0.000456,0.000106,0.0002,0.000647,0.000207,0.000351,0.000153,2.4e-05,1.8e-05,0.000229,5.2e-05,0.001849,0.000607,0.001015,0.00045,7.5e-05,5.7e-05,0.000668,0.000158,0.001917,0.003161,0.001432,0.000247,0.000189,0.002103,0.000514,0.001053,0.000467,7.8e-05,5.9e-05,0.000693,0.000164,0.000783,0.000132,0.000101,0.001157,0.000278,5.7e-05,4.3e-05,0.000514,0.000121,7e-06,8.6e-05,1.9e-05,6.5e-05,1.4e-05,0.000181,8.1e-05,0.000243,0.000782,0.000252,0.000425,0.000186,3e-05,2.3e-05,0.000278,6.4e-05,0.000121,0.000396,0.000125,0.000213,9.2e-05,1.4e-05,1.1e-05,0.000138,3.1e-05,0.001141,0.000371,0.000623,0.000274,4.5e-05,3.4e-05,0.000408,9.5e-05,0.001183,0.00196,0.000881,0.00015,0.000114,0.001299,0.000314,0.000646,0.000285,4.7e-05,3.5e-05,0.000424,9.9e-05,0.00048,8e-05,6.1e-05,0.000711,0.000168,3.4e-05,2.6e-05,0.000314,7.3e-05,4e-06,5.1e-05,1.1e-05,3.9e-05,9e-06,0.000109,0.000531,0.001683,0.000551,0.000923,0.000408,6.7e-05,5.1e-05,0.000607,0.000143,0.004716,0.001583,0.00262,0.001181,0.000202,0.000154,0.001739,0.000421,0.004884,0.007977,0.003669,0.000653,0.000502,0.005351,0.001342,0.002715,0.001224,0.00021,0.00016,0.001802,0.000437,0.002032,0.000354,0.000272,0.002978,0.000734,0.000155,0.000118,0.001345,0.000324,1.9e-05,0.000231,5.3e-05,0.000177,4e-05,0.000482,0.002441,0.000807,0.001345,0.000599,0.0001,7.6e-05,0.000887,0.000211,0.00253,0.004161,0.001893,0.00033,0.000253,0.002775,0.000683,0.001394,0.000622,0.000104,7.9e-05,0.00092,0.000219,0.001039,0.000177,0.000135,0.001532,0.00037,7.6e-05,5.8e-05,0.000684,0.000162,9e-06,0.000115,2.6e-05,8.8e-05,2e-05,0.000242,0.007025,0.011426,0.00529,0.000954,0.000734,0.007691,0.00195,0.003925,0.001781,0.000309,0.000237,0.002614,0.000641,0.002944,0.00052,0.000399,0.004302,0.001071,0.000228,0.000175,0.001955,0.000476,2.8e-05,0.00034,7.9e-05,0.000261,6e-05,0.000705,0.011826,0.005479,0.000989,0.000762,0.007962,0.002021,0.008936,0.001641,0.001267,0.012931,0.003332,0.000736,0.000566,0.006001,0.00151,9.5e-05,0.001086,0.000261,0.000837,0.0002,0.002218,0.00305,0.000539,0.000414,0.004456,0.001111,0.000237,0.000181,0.002027,0.000494,2.9e-05,0.000353,8.2e-05,0.000271,6.2e-05,0.000732,0.0004,0.000307,0.003345,0.000827,5e-05,0.000593,0.00014,0.000456,0.000107,0.001221,2.1e-05,0.000261,6e-05,0.0002,4.6e-05,0.000543,3.2e-05,7e-06,9.1e-05,6.9e-05]},"A":{"win":[0.009797,0.105407,0.005487,0.183628,0.023927,0.00944,0.008459,0.055452,0.014896,0.055703,0.170183,0.048459,0.144532,0.048836,0.005156,0.00371,0.092511,0.014417],"top3":[0.050929,0.301079,0.032916,0.439042,0.10015,0.049521,0.045584,0.188516,0.069933,0.189149,0.417909,0.170486,0.374816,0.171476,0.031415,0.02456,0.274296,0.068222],"umaren":[0.002745,0.000174,0.004813,0.000669,0.000285,0.000258,0.001473,0.000432,0.001479,0.004449,0.001296,0.003764,0.001305,0.000165,0.000122,0.002414,0.000419,0.001648,0.040795,0.006082,0.002656,0.002411,0.013056,0.003981,0.01311,0.037831,0.011535,0.032231,0.011617,0.00156,0.00117,0.021028,0.003867,0.002902,0.000397,0.000168,0.000152,0.00088,0.000256,0.000884,0.00268,0.000774,0.002265,0.000779,9.7e-05,7.2e-05,0.001448,0.000248,0.010587,0.004659,0.004233,0.022544,0.006958,0.022637,0.064457,0.019945,0.05504,0.020086,0.002749,0.002066,0.036109,0.00676,0.000647,0.000586,0.003288,0.000977,0.003302,0.009795,0.002897,0.008307,0.002918,0.000376,0.00028,0.005358,0.000949,0.000249,0.001425,0.000418,0.001431,0.004306,0.001254,0.003644,0.001263,0.000159,0.000118,0.002336,0.000405,0.001292,0.000378,0.001298,0.003911,0.001137,0.003308,0.001145,0.000144,0.000107,0.00212,0.000367,0.002144,0.007144,0.020884,0.006277,0.017754,0.006322,0.000833,0.000623,0.011521,0.002082,0.002153,0.006434,0.001887,0.00545,0.001901,0.000242,0.00018,0.003504,0.000614,0.02097,0.006304,0.017827,0.006349,0.000837,0.000626,0.011569,0.002091,0.018473,0.05107,0.018603,0.002539,0.001907,0.033477,0.006251,0.015698,0.005577,0.000732,0.000547,0.010176,0.001832,0.015809,0.002145,0.001611,0.028508,0.005294,0.000737,0.000551,0.010249,0.001846,6.8e-05,0.001371,0.000235,0.001027,0.000175,0.003404],"wide":[0.010507,0.000952,0.016668,0.00308,0.00146,0.001338,0.006146,0.0021,0.006169,0.015659,0.005496,0.013677,0.005531,0.000907,0.000702,0.00942,0.002046,0.006766,0.104275,0.020931,0.010213,0.009393,0.040519,0.014495,0.040664,0.098327,0.036421,0.086554,0.036645,0.006456,0.005042,0.060818,0.014134,0.010775,0.001962,0.000924,0.000847,0.003939,0.001334,0.003954,0.010118,0.003519,0.008827,0.003542,0.000572,0.000442,0.00606,0.001299,0.03296,0.016206,0.014916,0.063229,0.022919,0.063451,0.150566,0.056929,0.133011,0.057273,0.010285,0.008048,0.094219,0.022355,0.002992,0.002746,0.012345,0.004284,0.012391,0.030996,0.011058,0.027132,0.011128,0.00187,0.001453,0.018797,0.004175,0.001299,0.005972,0.00204,0.005995,0.015225,0.00534,0.013297,0.005375,0.00088,0.000681,0.009156,0.001987,0.005488,0.001871,0.005508,0.014012,0.004906,0.012235,0.004938,0.000806,0.000624,0.008419,0.001822,0.00851,0.024213,0.059538,0.02165,0.052258,0.021785,0.003757,0.002927,0.036462,0.008296,0.008542,0.021542,0.007616,0.018833,0.007665,0.001271,0.000985,0.013005,0.002853,0.059748,0.021729,0.052443,0.021864,0.003771,0.002938,0.036592,0.008327,0.053593,0.125541,0.053917,0.009657,0.007555,0.088815,0.02101,0.047016,0.019544,0.003356,0.002613,0.032763,0.007424,0.047302,0.008425,0.006587,0.078129,0.018367,0.003378,0.00263,0.032964,0.007471,0.000421,0.005781,0.001238,0.004513,0.000959,0.01268],"trio":[9.9e-05,0.002065,0.000325,0.000152,0.000139,0.000668,0.00022,0.000671,0.001911,0.000594,0.001624,0.000598,9.4e-05,7.3e-05,0.001061,0.000214,0.000175,2.5e-05,1.1e-05,1e-05,5.3e-05,1.7e-05,5.4e-05,0.000161,4.7e-05,0.000136,4.8e-05,7e-06,5e-06,8.7e-05,1.6e-05,0.000569,0.000268,0.000246,0.00116,0.000386,0.001164,0.003273,0.001032,0.002787,0.001039,0.000167,0.000129,0.001831,0.000376,3.9e-05,3.6e-05,0.000178,5.7e-05,0.000179,0.000525,0.000158,0.000444,0.000159,2.4e-05,1.8e-05,0.000287,5.5e-05,1.6e-05,8.3e-05,2.6e-05,8.3e-05,0.000247,7.3e-05,0.000209,7.4e-05,1.1e-05,8e-06,0.000134,2.5e-05,7.6e-05,2.4e-05,7.6e-05,0.000227,6.7e-05,0.000191,6.7e-05,1e-05,8e-06,0.000123,2.3e-05,0.00012,0.000371,0.001072,0.000328,0.000909,0.00033,5.1e-05,3.9e-05,0.000591,0.000117,0.000121,0.000357,0.000106,0.000301,0.000107,1.6e-05,1.2e-05,0.000194,3.7e-05,0.001076,0.000329,0.000912,0.000332,5.1e-05,3.9e-05,0.000593,0.000117,0.000954,0.002581,0.00096,0.000154,0.000119,0.001694,0.000347,0.000808,0.000293,4.5e-05,3.5e-05,0.000524,0.000103,0.000814,0.00013,0.0001,0.001439,0.000293,4.5e-05,3.5e-05,0.000528,0.000104,5e-06,8.3e-05,1.5e-05,6.4e-05,1.2e-05,0.000189,0.00133,0.000206,9.6e-05,8.8e-05,0.000426,0.000139,0.000428,0.00123,0.000378,0.001044,0.000381,5.9e-05,4.6e-05,0.00068,0.000135,0.00414,0.002007,0.001846,0.008202,0.002853,0.008233,0.022148,0.007332,0.018991,0.007379,0.001269,0.000992,0.012705,0.002782,0.000316,0.00029,0.001361,0.000455,0.001366,0.003836,0.001211,0.003267,0.001219,0.000197,0.000152,0.002147,0.000443,0.000135,0.000649,0.000213,0.000652,0.001857,0.000577,0.001578,0.000581,9.1e-05,7.1e-05,0.001031,0.000208,0.000596,0.000196,0.000598,0.001708,0.000529,0.001451,0.000533,8.4e-05,6.5e-05,0.000947,0.00019,0.00093,0.002753,0.007608,0.002444,0.006495,0.00246,0.000407,0.000316,0.004297,0.000906,0.000934,0.002642,0.000827,0.002247,0.000832,0.000132,0.000103,0.001472,0.0003,0.007637,0.002454,0.00652,0.00247,0.000408,0.000318,0.004314,0.00091,0.0068,0.017645,0.006843,0.001174,0.000917,0.011795,0.002576,0.005802,0.002192,0.000361,0.000281,0.003835,0.000805,0.00584,0.000996,0.000778,0.010087,0.00219,0.000363,0.000283,0.00386,0.000811,4.3e-05,0.000648,0.000129,0.000505,0.0001,0.001435,0.000363,0.00017,0.000156,0.000743,0.000246,0.000746,0.002117,0.000661,0.0018,0.000665,0.000105,8.1e-05,0.001178,0.000239,2.4e-05,2.2e-05,0.000113,3.6e-05,0.000113,0.000335,0.0001,0.000283,0.0001,1.5e-05,1.1e-05,0.000182,3.5e-05,1e-05,5.2e-05,1.6e-05,5.2e-05,0.000157,4.6e-05,0.000132,4.6e-05,7e-06,5e-06,8.4e-05,1.6e-05,4.7e-05,1.5e-05,4.8e-05,0.000144,4.2e-05,0.000121,4.2e-05,6e-06,5e-06,7.7e-05,1.4e-05,7.6e-05,0.000236,0.000687,0.000208,0.000581,0.00021,3.2e-05,2.4e-05,0.000377,7.4e-05,7.6e-05,0.000226,6.7e-05,0.000191,6.7e-05,1e-05,8e-06,0.000122,2.3e-05,0.00069,0.000209,0.000584,0.00021,3.2e-05,2.5e-05,0.000378,7.4e-05,0.00061,0.001665,0.000614,9.7e-05,7.5e-05,0.001089,0.000221,0.000517,0.000186,2.8e-05,2.2e-05,0.000334,6.5e-05,0.00052,8.2e-05,6.3e-05,0.000924,0.000186,2.8e-05,2.2e-05,0.000336,6.5e-05,3e-06,5.2e-05,1e-05,4e-05,7e-06,0.000119,0.000553,0.000507,0.002344,0.000793,0.002353,0.00652,0.002089,0.005564,0.002102,0.000346,0.000269,0.003677,0.000772,0.000239,0.001127,0.000375,0.001131,0.003183,0.001002,0.002709,0.001009,0.000162,0.000125,0.001779,0.000366,0.001035,0.000344,0.001039,0.002929,0.000921,0.002493,0.000927,0.000148,0.000115,0.001636,0.000335,0.001608,0.004701,0.012823,0.00418,0.010971,0.004208,0.000709,0.000553,0.007297,0.001567,0.001614,0.00451,0.001432,0.003843,0.001441,0.000234,0.000182,0.002532,0.000526,0.012871,0.004196,0.011012,0.004224,0.000712,0.000555,0.007325,0.001574,0.011477,0.029401,0.01155,0.002021,0.001583,0.019764,0.004397,0.009815,0.003755,0.00063,0.000491,0.006521,0.001395,0.009877,0.001718,0.001345,0.016939,0.003748,0.000634,0.000495,0.006563,0.001405,7.8e-05,0.001124,0.000228,0.000878,0.000177,0.002468,3.5e-05,0.000173,5.5e-05,0.000174,0.00051,0.000153,0.000432,0.000154,2.3e-05,1.8e-05,0.000279,5.4e-05,0.000159,5.1e-05,0.000159,0.000468,0.00014,0.000396,0.000141,2.1e-05,1.6e-05,0.000255,4.9e-05,0.00025,0.000762,0.002169,0.000675,0.001843,0.000679,0.000107,8.3e-05,0.001205,0.000244,0.000251,0.000732,0.000222,0.00062,0.000223,3.4e-05,2.6e-05,0.000401,7.8e-05,0.002178,0.000677,0.00185,0.000682,0.000108,8.3e-05,0.00121,0.000245,0.001933,0.005158,0.001945,0.000319,0.000248,0.003406,0.000713,0.001642,0.000603,9.5e-05,7.3e-05,0.001072,0.000216,0.001652,0.000269,0.000209,0.002899,0.000604,9.6e-05,7.4e-05,0.001079,0.000217,1.1e-05,0.000173,3.3e-05,0.000134,2.5e-05,0.000391,7.3e-05,2.3e-05,7.4e-05,0.00022,6.5e-05,0.000186,6.5e-05,1e-05,7e-06,0.000119,2.2e-05,0.000117,0.000361,0.001042,0.000319,0.000883,0.000321,4.9e-05,3.8e-05,0.000574,0.000113,0.000117,0.000346,0.000103,0.000292,0.000104,1.5e-05,1.2e-05,0.000188,3.6e-05,0.001046,0.00032,0.000887,0.000322,5e-05,3.8e-05,0.000576,0.000114,0.000926,0.002509,0.000933,0.000149,0.000116,0.001646,0.000337,0.000785,0.000284,4.4e-05,3.4e-05,0.000509,0.0001,0.00079,0.000126,9.7e-05,0.001398,0.000285,4.4e-05,3.4e-05,0.000513,0.000101,5e-06,8e-05,1.5e-05,6.2e-05,1.1e-05,0.000183,0.000107,0.000331,0.000957,0.000292,0.000811,0.000294,4.5e-05,3.5e-05,0.000526,0.000104,0.000107,0.000318,9.4e-05,0.000268,9.5e-05,1.4e-05,1.1e-05,0.000172,3.3e-05,0.000961,0.000293,0.000814,0.000295,4.5e-05,3.5e-05,0.000529,0.000104,0.000851,0.002308,0.000857,0.000137,0.000106,0.001513,0.000309,0.000721,0.000261,4e-05,3.1e-05,0.000467,9.2e-05,0.000726,0.000115,8.9e-05,0.001285,0.000261,4e-05,3.1e-05,0.000471,9.2e-05,4e-06,7.3e-05,1.4e-05,5.7e-05,1e-05,0.000168,0.000519,0.001488,0.000459,0.001262,0.000462,7.2e-05,5.6e-05,0.000823,0.000164,0.004356,0.001379,0.003711,0.001388,0.000225,0.000174,0.002442,0.000505,0.003873,0.010182,0.003898,0.000655,0.000511,0.006768,0.00145,0.003298,0.00123,0.000198,0.000154,0.002167,0.000447,0.003319,0.000555,0.000432,0.005775,0.00123,0.0002,0.000155,0.002182,0.00045,2.3e-05,0.000359,7e-05,0.000279,5.4e-05,0.000801,0.001493,0.00046,0.001267,0.000463,7.2e-05,5.6e-05,0.000826,0.000165,0.001324,0.003561,0.001333,0.000216,0.000167,0.002344,0.000485,0.001123,0.00041,6.4e-05,4.9e-05,0.000731,0.000146,0.001131,0.000182,0.000141,0.001992,0.00041,6.4e-05,4.9e-05,0.000736,0.000147,7e-06,0.000117,2.2e-05,9e-05,1.7e-05,0.000265,0.003888,0.01022,0.003913,0.000658,0.000513,0.006793,0.001455,0.00331,0.001235,0.000199,0.000154,0.002176,0.000448,0.003332,0.000557,0.000434,0.005797,0.001235,0.000201,0.000156,0.00219,0.000451,2.3e-05,0.00036,7e-05,0.00028,5.4e-05,0.000805,0.009107,0.003478,0.000582,0.000454,0.006047,0.00129,0.009166,0.001589,0.001244,0.015735,0.003472,0.000586,0.000457,0.006086,0.001299,7.1e-05,0.001039,0.00021,0.000812,0.000163,0.002285,0.00296,0.000493,0.000383,0.005157,0.001095,0.000177,0.000137,0.001943,0.000399,2.1e-05,0.000318,6.2e-05,0.000247,4.8e-05,0.000712,0.000496,0.000386,0.005191,0.001102,6e-05,0.000881,0.000177,0.000688,0.000137,0.001942,2.1e-05,0.000321,6.2e-05,0.000249,4.8e-05,0.000717,3.8e-05,7e-06,0.000114,8.8e-05]},"std":{"win":[0.00862,0.117441,0.005196,0.175321,0.021492,0.010351,0.007483,0.049338,0.016335,0.056714,0.192607,0.053138,0.133092,0.046775,0.004851,0.003451,0.084702,0.013092],"top3":[0.046538,0.326443,0.031811,0.42792,0.092885,0.053433,0.041836,0.173743,0.075455,0.192732,0.454511,0.183622,0.355966,0.166955,0.030213,0.02343,0.25869,0.063817],"umaren":[0.002739,0.000148,0.004115,0.000541,0.000276,0.000206,0.001179,0.00042,0.001347,0.004539,0.001266,0.003105,0.001121,0.000139,0.000102,0.001984,0.000343,0.001756,0.043294,0.006162,0.003219,0.002418,0.013064,0.004824,0.014845,0.047536,0.013983,0.033082,0.012442,0.001653,0.001228,0.021539,0.003963,0.002646,0.000344,0.000175,0.00013,0.000752,0.000266,0.00086,0.00292,0.000808,0.001992,0.000715,8.8e-05,6.4e-05,0.001269,0.000217,0.009209,0.004831,0.003636,0.019413,0.007221,0.022038,0.069803,0.020768,0.048762,0.018497,0.002492,0.001855,0.031874,0.00594,0.000638,0.000476,0.002681,0.000966,0.003057,0.010144,0.002875,0.006975,0.00255,0.000323,0.000238,0.004482,0.00079,0.000243,0.001389,0.000496,0.001586,0.005328,0.00149,0.003648,0.001321,0.000164,0.000121,0.002334,0.000405,0.00104,0.00037,0.001188,0.004012,0.001116,0.002742,0.000988,0.000122,9e-05,0.001751,0.000302,0.002092,0.006539,0.021354,0.006154,0.014762,0.005466,0.000708,0.000524,0.009542,0.001714,0.002387,0.007957,0.002244,0.005462,0.00199,0.00025,0.000185,0.003504,0.000614,0.024235,0.007005,0.01677,0.006224,0.000809,0.000599,0.010851,0.001957,0.022841,0.053524,0.020347,0.002751,0.002048,0.035023,0.006548,0.015798,0.005857,0.00076,0.000563,0.010217,0.001839,0.014061,0.001876,0.001394,0.024308,0.004489,0.000673,0.000498,0.009085,0.00163,6e-05,0.001195,0.000204,0.000886,0.00015,0.002876],"wide":[0.01053,0.000832,0.014702,0.002578,0.001433,0.001108,0.0051,0.002065,0.005726,0.015879,0.005424,0.011693,0.004879,0.000788,0.000605,0.008006,0.001728,0.007182,0.110363,0.02124,0.012106,0.009459,0.04068,0.017179,0.045405,0.118591,0.04313,0.089068,0.039007,0.00682,0.005285,0.062351,0.014491,0.010051,0.00174,0.000963,0.000743,0.003459,0.001391,0.003887,0.010862,0.003681,0.007981,0.003308,0.000527,0.000404,0.005449,0.001163,0.029498,0.016886,0.013215,0.05614,0.023899,0.062582,0.160875,0.059482,0.121562,0.053856,0.009547,0.00741,0.085587,0.020186,0.002976,0.002309,0.010403,0.004267,0.01166,0.031822,0.011054,0.023546,0.00996,0.00165,0.00127,0.016218,0.00358,0.001281,0.005876,0.002385,0.006595,0.018235,0.006248,0.013439,0.005622,0.000913,0.000701,0.009212,0.001997,0.004574,0.001848,0.005137,0.014275,0.004865,0.010505,0.004375,0.000704,0.00054,0.007187,0.001546,0.008384,0.022566,0.060473,0.021412,0.04501,0.019324,0.003282,0.002535,0.031213,0.007053,0.009402,0.025793,0.008911,0.019055,0.008025,0.001319,0.001014,0.0131,0.002872,0.06739,0.02395,0.050219,0.021622,0.003689,0.002851,0.034871,0.007912,0.064062,0.130562,0.058019,0.010318,0.008011,0.092066,0.021791,0.047712,0.020515,0.003493,0.002699,0.03311,0.007498,0.043165,0.007579,0.005877,0.068878,0.01608,0.003139,0.002424,0.029919,0.006749,0.000383,0.005173,0.001102,0.004004,0.000847,0.011038],"trio":[9.6e-05,0.001995,0.000301,0.000166,0.000128,0.000611,0.00024,0.00069,0.002198,0.000652,0.001517,0.000583,9.1e-05,7e-05,0.000991,0.000201,0.000145,2e-05,1.1e-05,8e-06,4.2e-05,1.6e-05,4.8e-05,0.000161,4.5e-05,0.000109,4e-05,6e-06,4e-06,6.9e-05,1.3e-05,0.000453,0.00025,0.000194,0.000913,0.000362,0.00103,0.003245,0.000973,0.002249,0.000872,0.000138,0.000106,0.001474,0.000302,3.5e-05,2.7e-05,0.000133,5.1e-05,0.000151,0.0005,0.000143,0.000341,0.000127,1.9e-05,1.4e-05,0.00022,4.2e-05,1.4e-05,7.3e-05,2.8e-05,8.3e-05,0.000277,7.8e-05,0.000188,6.9e-05,1e-05,8e-06,0.000121,2.3e-05,5.6e-05,2.1e-05,6.4e-05,0.000214,6e-05,0.000145,5.3e-05,8e-06,6e-06,9.3e-05,1.7e-05,0.000106,0.00031,0.001007,0.000292,0.000691,0.000261,4e-05,3e-05,0.000448,8.8e-05,0.00012,0.0004,0.000113,0.000272,0.000101,1.5e-05,1.1e-05,0.000175,3.3e-05,0.001137,0.000331,0.00078,0.000296,4.5e-05,3.4e-05,0.000506,0.0001,0.001074,0.002476,0.000962,0.000153,0.000117,0.001624,0.000334,0.000737,0.000279,4.2e-05,3.2e-05,0.000478,9.4e-05,0.000659,0.000103,7.9e-05,0.001119,0.000227,3.8e-05,2.9e-05,0.000427,8.4e-05,4e-06,6.6e-05,1.2e-05,5e-05,9e-06,0.000146,0.001361,0.000203,0.000111,8.6e-05,0.000413,0.000161,0.000467,0.0015,0.000441,0.001033,0.000394,6.1e-05,4.6e-05,0.000672,0.000135,0.004049,0.002295,0.001792,0.007918,0.003265,0.008892,0.026528,0.008422,0.018711,0.007577,0.001293,0.001003,0.012512,0.00275,0.000348,0.00027,0.001261,0.000502,0.001422,0.004454,0.001344,0.003091,0.001204,0.000192,0.000148,0.002031,0.00042,0.000148,0.000705,0.000278,0.000796,0.002527,0.000752,0.001747,0.000673,0.000105,8.1e-05,0.001142,0.000232,0.000547,0.000215,0.000619,0.001974,0.000584,0.001362,0.000522,8.1e-05,6.2e-05,0.000889,0.000179,0.001011,0.002825,0.008696,0.002671,0.00607,0.002397,0.000392,0.000303,0.004012,0.000848,0.001142,0.003593,0.001078,0.00249,0.000966,0.000153,0.000118,0.001632,0.000335,0.009763,0.003009,0.006821,0.0027,0.000444,0.000342,0.004514,0.000958,0.009247,0.020506,0.008322,0.001425,0.001106,0.013726,0.003027,0.006458,0.002553,0.000419,0.000323,0.004271,0.000905,0.005807,0.000981,0.00076,0.00962,0.002095,0.000374,0.000289,0.003836,0.00081,4.4e-05,0.000638,0.000128,0.000494,9.8e-05,0.001371,0.000306,0.000168,0.00013,0.000619,0.000244,0.0007,0.002221,0.000661,0.001535,0.000591,9.2e-05,7.1e-05,0.001003,0.000204,2.3e-05,1.8e-05,8.9e-05,3.4e-05,0.000101,0.000338,9.6e-05,0.00023,8.5e-05,1.2e-05,9e-06,0.000148,2.8e-05,9e-06,4.9e-05,1.8e-05,5.5e-05,0.000186,5.2e-05,0.000126,4.6e-05,7e-06,5e-06,8.1e-05,1.5e-05,3.7e-05,1.4e-05,4.2e-05,0.000144,4e-05,9.7e-05,3.5e-05,5e-06,4e-06,6.2e-05,1.2e-05,7.1e-05,0.000209,0.000683,0.000197,0.000468,0.000176,2.6e-05,2e-05,0.000302,5.9e-05,8e-05,0.00027,7.6e-05,0.000183,6.7e-05,1e-05,7e-06,0.000117,2.2e-05,0.000772,0.000223,0.000529,0.000199,3e-05,2.3e-05,0.000342,6.7e-05,0.000729,0.001691,0.000653,0.000102,7.8e-05,0.001106,0.000225,0.000499,0.000188,2.8e-05,2.1e-05,0.000323,6.3e-05,0.000446,6.9e-05,5.3e-05,0.00076,0.000153,2.5e-05,1.9e-05,0.000288,5.6e-05,3e-06,4.4e-05,8e-06,3.4e-05,6e-06,9.8e-05,0.000523,0.000405,0.001873,0.000751,0.002111,0.00654,0.001996,0.004555,0.001789,0.00029,0.000223,0.003004,0.00063,0.000224,0.001052,0.000418,0.001187,0.003728,0.001122,0.002585,0.001005,0.00016,0.000123,0.001697,0.00035,0.000818,0.000324,0.000924,0.002918,0.000873,0.00202,0.000781,0.000123,9.5e-05,0.001323,0.000271,0.001505,0.004167,0.012694,0.003943,0.008892,0.003541,0.000588,0.000454,0.0059,0.001264,0.001697,0.005285,0.001604,0.003675,0.001438,0.000231,0.000178,0.002419,0.000504,0.014235,0.004436,0.009982,0.003985,0.000664,0.000514,0.006631,0.001426,0.013491,0.029678,0.012153,0.002111,0.001641,0.019947,0.004459,0.009455,0.00377,0.000627,0.000485,0.006278,0.001348,0.008509,0.001458,0.001132,0.014031,0.003096,0.000561,0.000433,0.005644,0.001207,6.7e-05,0.000952,0.000193,0.000738,0.000148,0.002035,3.1e-05,0.000155,5.9e-05,0.000175,0.000578,0.000165,0.000394,0.000147,2.2e-05,1.7e-05,0.000254,4.9e-05,0.000119,4.5e-05,0.000135,0.000448,0.000127,0.000305,0.000114,1.7e-05,1.3e-05,0.000196,3.8e-05,0.000224,0.000646,0.002063,0.000609,0.001423,0.000545,8.5e-05,6.5e-05,0.000927,0.000187,0.000254,0.000829,0.000239,0.000568,0.000214,3.2e-05,2.5e-05,0.000367,7.2e-05,0.002325,0.000689,0.001605,0.000616,9.6e-05,7.4e-05,0.001047,0.000212,0.002198,0.005009,0.001972,0.000321,0.000247,0.003306,0.000695,0.001517,0.000582,9.1e-05,6.9e-05,0.000989,0.0002,0.001359,0.000218,0.000168,0.002289,0.000475,8.1e-05,6.2e-05,0.000886,0.000178,9e-06,0.00014,2.7e-05,0.000107,2e-05,0.000307,6.5e-05,2.5e-05,7.4e-05,0.000248,7e-05,0.000168,6.2e-05,9e-06,7e-06,0.000108,2e-05,0.000123,0.000358,0.00116,0.000338,0.000797,0.000302,4.6e-05,3.5e-05,0.000517,0.000102,0.000139,0.000462,0.000131,0.000315,0.000117,1.7e-05,1.3e-05,0.000203,3.9e-05,0.001309,0.000383,0.0009,0.000342,5.2e-05,4e-05,0.000584,0.000116,0.001237,0.002846,0.001108,0.000177,0.000136,0.001869,0.000386,0.00085,0.000322,4.9e-05,3.8e-05,0.000552,0.000109,0.000761,0.00012,9.2e-05,0.001289,0.000263,4.4e-05,3.3e-05,0.000493,9.8e-05,5e-06,7.6e-05,1.4e-05,5.9e-05,1.1e-05,0.000169,9.5e-05,0.000277,0.000903,0.000262,0.000619,0.000233,3.5e-05,2.7e-05,0.000401,7.9e-05,0.000107,0.000358,0.000101,0.000244,9e-05,1.3e-05,1e-05,0.000156,3e-05,0.00102,0.000296,0.0007,0.000265,4e-05,3.1e-05,0.000453,8.9e-05,0.000963,0.002224,0.000862,0.000136,0.000105,0.001458,0.000299,0.000661,0.000249,3.8e-05,2.9e-05,0.000428,8.4e-05,0.000591,9.2e-05,7.1e-05,0.001003,0.000203,3.4e-05,2.6e-05,0.000382,7.5e-05,4e-06,5.9e-05,1.1e-05,4.5e-05,8e-06,0.00013,0.000516,0.001659,0.000487,0.001142,0.000436,6.7e-05,5.1e-05,0.000743,0.000149,0.004583,0.001383,0.003181,0.001239,0.000198,0.000152,0.002089,0.000432,0.004337,0.009762,0.003896,0.000649,0.000502,0.006484,0.001394,0.003009,0.00117,0.000187,0.000143,0.001975,0.000408,0.0027,0.000444,0.000343,0.004514,0.000958,0.000166,0.000128,0.001771,0.000364,1.9e-05,0.000286,5.6e-05,0.000221,4.3e-05,0.000623,0.00187,0.000551,0.001289,0.000493,7.6e-05,5.8e-05,0.000839,0.000169,0.001768,0.004043,0.001585,0.000256,0.000197,0.002663,0.000556,0.001218,0.000465,7.2e-05,5.5e-05,0.000793,0.000159,0.00109,0.000174,0.000133,0.001841,0.00038,6.4e-05,4.9e-05,0.000709,0.000142,7e-06,0.000111,2.1e-05,8.5e-05,1.6e-05,0.000245,0.004879,0.010956,0.004383,0.000733,0.000567,0.007286,0.001572,0.003388,0.001321,0.000211,0.000163,0.002226,0.000461,0.003041,0.000502,0.000388,0.005077,0.001082,0.000189,0.000145,0.001997,0.000412,2.2e-05,0.000324,6.3e-05,0.00025,4.9e-05,0.000704,0.010379,0.004148,0.000692,0.000535,0.006898,0.001486,0.009343,0.001607,0.001248,0.015388,0.003407,0.000619,0.000479,0.006203,0.001331,7.4e-05,0.00105,0.000214,0.000814,0.000164,0.002241,0.002876,0.000474,0.000366,0.004805,0.001022,0.000178,0.000137,0.001887,0.000389,2e-05,0.000306,6e-05,0.000236,4.6e-05,0.000664,0.000423,0.000327,0.004317,0.000915,5e-05,0.000721,0.000145,0.000558,0.000111,0.001547,1.8e-05,0.000273,5.3e-05,0.000211,4.1e-05,0.000594,3.2e-05,6e-06,9.3e-05,7.1e-05]},"B":{"win":[0.006547,0.132333,0.004921,0.168517,0.017795,0.011546,0.005834,0.039412,0.01822,0.05945,0.219034,0.05927,0.118625,0.045206,0.004536,0.00315,0.074374,0.01123],"top3":[0.038385,0.358199,0.030996,0.421014,0.081598,0.058842,0.035206,0.148663,0.083066,0.201944,0.496611,0.201492,0.332187,0.164742,0.029163,0.022228,0.238041,0.057623],"umaren":[0.002442,0.00011,0.003128,0.000357,0.00024,0.000129,0.000751,0.000365,0.001111,0.004124,0.001108,0.002187,0.000855,0.000102,7.4e-05,0.00138,0.000234,0.001902,0.046993,0.005902,0.004022,0.002207,0.012051,0.006028,0.017538,0.061031,0.017489,0.033459,0.01365,0.001772,0.00129,0.02157,0.003925,0.002439,0.000276,0.000185,9.9e-05,0.000583,0.000282,0.000863,0.003219,0.000861,0.001703,0.000664,7.9e-05,5.7e-05,0.001073,0.000181,0.007534,0.005142,0.002829,0.015333,0.007693,0.022274,0.076942,0.022212,0.042346,0.017358,0.002272,0.001656,0.027365,0.005018,0.000596,0.000322,0.001843,0.000903,0.002714,0.009891,0.002706,0.005295,0.002096,0.000257,0.000186,0.003361,0.000581,0.000216,0.001247,0.000609,0.001841,0.006764,0.001836,0.003606,0.00142,0.000172,0.000124,0.002283,0.000391,0.000678,0.000329,0.001003,0.003731,0.001,0.001977,0.000772,9.2e-05,6.6e-05,0.001246,0.000211,0.001883,0.005593,0.020055,0.005577,0.010825,0.004331,0.000542,0.000393,0.006909,0.001217,0.002772,0.010099,0.002764,0.005407,0.002141,0.000263,0.00019,0.003433,0.000594,0.029071,0.008159,0.015766,0.006346,0.000803,0.000583,0.010094,0.001796,0.028991,0.055037,0.022688,0.003,0.002189,0.035671,0.006602,0.015722,0.006328,0.000801,0.000581,0.010065,0.001791,0.012265,0.001586,0.001154,0.0194,0.003518,0.000618,0.000448,0.007836,0.001385,5.3e-05,0.000998,0.000168,0.000725,0.000121,0.002227],"wide":[0.009647,0.000654,0.011807,0.001822,0.001286,0.000748,0.003496,0.001857,0.004923,0.014629,0.00491,0.0088,0.003918,0.000614,0.000462,0.00594,0.001258,0.007785,0.119635,0.020665,0.014834,0.008845,0.038306,0.021044,0.052882,0.145769,0.052756,0.091075,0.042649,0.007324,0.005581,0.063079,0.014523,0.009535,0.00146,0.001029,0.000597,0.002809,0.001489,0.003961,0.011824,0.003951,0.007098,0.00315,0.00049,0.000368,0.004784,0.001006,0.025207,0.018122,0.010829,0.046565,0.025667,0.064142,0.174825,0.06399,0.109933,0.051808,0.008972,0.006844,0.076404,0.017744,0.002843,0.001666,0.007613,0.004084,0.010662,0.031129,0.010635,0.018878,0.008516,0.001371,0.001036,0.012825,0.002781,0.001175,0.005424,0.002897,0.007615,0.022415,0.007596,0.013542,0.006072,0.000966,0.000729,0.009173,0.001968,0.0032,0.001698,0.004508,0.013422,0.004497,0.008067,0.003586,0.00056,0.000422,0.005441,0.001149,0.007756,0.019975,0.05729,0.019926,0.035047,0.016008,0.00264,0.002002,0.02396,0.005308,0.01086,0.031694,0.010833,0.019225,0.008675,0.001398,0.001057,0.013063,0.002834,0.078714,0.027688,0.04843,0.022286,0.003724,0.002829,0.033236,0.007453,0.07853,0.134111,0.06369,0.011128,0.008496,0.093607,0.02195,0.048314,0.022231,0.003714,0.002821,0.033155,0.007434,0.039032,0.006677,0.005086,0.057802,0.013257,0.00296,0.002246,0.026717,0.005942,0.000345,0.004498,0.000945,0.003419,0.000713,0.008979],"trio":[8.5e-05,0.00178,0.000238,0.000167,9.7e-05,0.000465,0.000243,0.000667,0.002337,0.000665,0.00126,0.000524,8e-05,6e-05,0.000815,0.000164,0.000109,1.3e-05,9e-06,5e-06,2.6e-05,1.3e-05,3.9e-05,0.000146,3.9e-05,7.6e-05,3e-05,4e-06,3e-06,4.8e-05,9e-06,0.000306,0.000215,0.000125,0.000595,0.000312,0.000851,0.002963,0.000849,0.001602,0.00067,0.000103,7.7e-05,0.00104,0.00021,2.6e-05,1.5e-05,7.6e-05,3.9e-05,0.00011,0.000406,0.00011,0.000214,8.6e-05,1.2e-05,9e-06,0.000136,2.6e-05,1e-05,5.3e-05,2.7e-05,7.7e-05,0.000286,7.7e-05,0.00015,6e-05,8e-06,6e-06,9.5e-05,1.8e-05,3e-05,1.5e-05,4.4e-05,0.000167,4.4e-05,8.7e-05,3.4e-05,5e-06,4e-06,5.5e-05,1e-05,7.8e-05,0.000218,0.000787,0.000217,0.000418,0.00017,2.5e-05,1.9e-05,0.000267,5.2e-05,0.000113,0.000414,0.000112,0.000218,8.8e-05,1.2e-05,9e-06,0.000139,2.6e-05,0.001123,0.000313,0.000599,0.000246,3.6e-05,2.7e-05,0.000385,7.5e-05,0.00112,0.002106,0.000885,0.000137,0.000103,0.00137,0.00028,0.000597,0.000245,3.6e-05,2.7e-05,0.000384,7.5e-05,0.00047,7.1e-05,5.4e-05,0.000733,0.000147,2.8e-05,2.1e-05,0.000302,5.9e-05,3e-06,4.5e-05,8e-06,3.4e-05,6e-06,9.3e-05,0.001436,0.000191,0.000134,7.7e-05,0.000374,0.000195,0.000536,0.001888,0.000535,0.001015,0.000421,6.3e-05,4.8e-05,0.000656,0.000131,0.003832,0.002741,0.001632,0.00722,0.003903,0.010139,0.032986,0.010113,0.018457,0.008077,0.001351,0.001031,0.012256,0.002683,0.000373,0.000218,0.001022,0.000539,0.001457,0.005012,0.001453,0.002726,0.001149,0.000179,0.000135,0.001776,0.000365,0.000153,0.000725,0.00038,0.001035,0.003591,0.001032,0.001945,0.000815,0.000126,9.5e-05,0.001264,0.000257,0.000426,0.000222,0.00061,0.002144,0.000609,0.001154,0.00048,7.3e-05,5.5e-05,0.000747,0.00015,0.001042,0.002782,0.009406,0.002774,0.005161,0.002201,0.000351,0.000266,0.003383,0.000709,0.001485,0.005104,0.001481,0.002777,0.001171,0.000183,0.000138,0.00181,0.000372,0.01318,0.003926,0.007268,0.00312,0.000504,0.000383,0.004779,0.001013,0.013147,0.023895,0.010516,0.001777,0.001357,0.015913,0.003516,0.007249,0.003112,0.000502,0.000381,0.004767,0.00101,0.005779,0.000955,0.000727,0.0088,0.001904,0.000396,0.0003,0.003792,0.000798,4.5e-05,0.000617,0.000123,0.000469,9.3e-05,0.001237,0.000245,0.000172,0.0001,0.000478,0.00025,0.000685,0.002396,0.000683,0.001293,0.000538,8.2e-05,6.2e-05,0.000837,0.000168,2.1e-05,1.2e-05,6.1e-05,3.1e-05,8.8e-05,0.000326,8.8e-05,0.000171,6.9e-05,1e-05,7e-06,0.000109,2e-05,8e-06,4.2e-05,2.1e-05,6.1e-05,0.000229,6.1e-05,0.00012,4.8e-05,7e-06,5e-06,7.6e-05,1.4e-05,2.4e-05,1.2e-05,3.5e-05,0.000133,3.5e-05,6.9e-05,2.7e-05,4e-06,3e-06,4.4e-05,8e-06,6.2e-05,0.000174,0.000633,0.000174,0.000335,0.000136,2e-05,1.5e-05,0.000214,4.1e-05,9e-05,0.000332,9e-05,0.000174,7e-05,1e-05,7e-06,0.000111,2.1e-05,0.000905,0.000251,0.000481,0.000197,2.9e-05,2.2e-05,0.000309,6e-05,0.000902,0.0017,0.000712,0.000109,8.3e-05,0.001104,0.000224,0.00048,0.000196,2.9e-05,2.2e-05,0.000308,6e-05,0.000378,5.7e-05,4.3e-05,0.000589,0.000117,2.2e-05,1.7e-05,0.000242,4.7e-05,2e-06,3.6e-05,7e-06,2.7e-05,5e-06,7.4e-05,0.000478,0.00028,0.001302,0.000689,0.001853,0.006329,0.001848,0.003455,0.001463,0.00023,0.000174,0.002257,0.000467,0.000197,0.000925,0.000487,0.001319,0.004543,0.001315,0.00247,0.00104,0.000162,0.000122,0.001608,0.00033,0.000545,0.000285,0.000779,0.002719,0.000777,0.001469,0.000613,9.4e-05,7.1e-05,0.000952,0.000192,0.001327,0.003526,0.01184,0.003517,0.006519,0.002793,0.000449,0.000341,0.004283,0.000905,0.001888,0.006446,0.001883,0.00352,0.001491,0.000235,0.000178,0.002299,0.000476,0.016557,0.004967,0.009163,0.003952,0.000644,0.000489,0.00604,0.00129,0.016516,0.029908,0.013227,0.002255,0.001724,0.019967,0.004448,0.00914,0.003942,0.000642,0.000488,0.006024,0.001287,0.007296,0.001216,0.000927,0.011082,0.002417,0.000506,0.000384,0.004798,0.001017,5.8e-05,0.000787,0.000158,0.000599,0.000119,0.001574,2.4e-05,0.00012,6.2e-05,0.000174,0.000633,0.000173,0.000335,0.000136,2e-05,1.5e-05,0.000214,4.1e-05,6.9e-05,3.5e-05,0.000101,0.000371,0.0001,0.000195,7.8e-05,1.1e-05,8e-06,0.000124,2.3e-05,0.000175,0.000484,0.001715,0.000482,0.000919,0.000379,5.7e-05,4.3e-05,0.000592,0.000117,0.000252,0.00091,0.000252,0.000483,0.000197,2.9e-05,2.2e-05,0.00031,6e-05,0.002435,0.000691,0.001311,0.000545,8.3e-05,6.2e-05,0.000848,0.00017,0.002428,0.004522,0.001925,0.000306,0.000232,0.002961,0.000619,0.001307,0.000543,8.2e-05,6.2e-05,0.000845,0.000169,0.001033,0.00016,0.000121,0.001599,0.000327,6.4e-05,4.8e-05,0.000667,0.000133,7e-06,0.000102,1.9e-05,7.7e-05,1.4e-05,0.000209,4.8e-05,2.5e-05,7e-05,0.000262,7e-05,0.000137,5.5e-05,8e-06,6e-06,8.7e-05,1.6e-05,0.000122,0.000341,0.00122,0.00034,0.000651,0.000267,4e-05,3e-05,0.000418,8.2e-05,0.000177,0.000645,0.000177,0.000341,0.000138,2e-05,1.5e-05,0.000218,4.2e-05,0.001736,0.000489,0.000931,0.000384,5.8e-05,4.3e-05,0.0006,0.000119,0.001731,0.003238,0.001371,0.000215,0.000163,0.002114,0.000437,0.000928,0.000383,5.7e-05,4.3e-05,0.000599,0.000119,0.000732,0.000112,8.5e-05,0.001137,0.00023,4.5e-05,3.4e-05,0.000471,9.3e-05,5e-06,7.1e-05,1.3e-05,5.4e-05,1e-05,0.000147,7.1e-05,0.000199,0.000721,0.000198,0.000382,0.000155,2.3e-05,1.7e-05,0.000245,4.7e-05,0.000103,0.000379,0.000102,0.000199,8e-05,1.1e-05,8e-06,0.000127,2.4e-05,0.001029,0.000286,0.000548,0.000224,3.3e-05,2.5e-05,0.000352,6.9e-05,0.001026,0.001931,0.000811,0.000125,9.4e-05,0.001256,0.000256,0.000547,0.000224,3.3e-05,2.5e-05,0.000351,6.9e-05,0.00043,6.5e-05,4.9e-05,0.000671,0.000134,2.6e-05,1.9e-05,0.000276,5.3e-05,3e-06,4.1e-05,7e-06,3.1e-05,6e-06,8.5e-05,0.000493,0.001747,0.000492,0.000936,0.000387,5.8e-05,4.4e-05,0.000604,0.00012,0.004616,0.001333,0.002506,0.001053,0.000164,0.000124,0.001631,0.000334,0.004604,0.0085,0.003662,0.000595,0.000452,0.005599,0.001194,0.002499,0.001051,0.000163,0.000123,0.001626,0.000333,0.001982,0.000315,0.000239,0.003049,0.000637,0.000128,9.6e-05,0.001286,0.000261,1.4e-05,0.000201,3.9e-05,0.000152,2.9e-05,0.000409,0.00248,0.000705,0.001336,0.000555,8.4e-05,6.3e-05,0.000864,0.000173,0.002474,0.004606,0.001962,0.000312,0.000236,0.003017,0.000631,0.001332,0.000554,8.4e-05,6.3e-05,0.000862,0.000173,0.001053,0.000164,0.000124,0.001629,0.000334,6.6e-05,4.9e-05,0.00068,0.000135,7e-06,0.000104,2e-05,7.8e-05,1.5e-05,0.000213,0.006488,0.01192,0.005169,0.000851,0.000647,0.007879,0.001699,0.00354,0.001498,0.000236,0.000178,0.002311,0.000478,0.002811,0.000452,0.000343,0.004311,0.000911,0.000185,0.00014,0.001831,0.000376,2e-05,0.00029,5.6e-05,0.00022,4.2e-05,0.000587,0.01189,0.005156,0.000848,0.000646,0.007859,0.001695,0.009505,0.0016,0.001221,0.014399,0.00317,0.00067,0.000509,0.006268,0.001342,7.7e-05,0.001039,0.000211,0.000791,0.000159,0.00207,0.002804,0.000451,0.000342,0.0043,0.000908,0.000184,0.000139,0.001826,0.000375,2e-05,0.000289,5.6e-05,0.000219,4.2e-05,0.000586,0.000355,0.000269,0.003418,0.000717,4e-05,0.000554,0.00011,0.000421,8.3e-05,0.001112,1.6e-05,0.000227,4.4e-05,0.000172,3.3e-05,0.000461,2.5e-05,5e-06,7e-05,5.2e-05]}},"knownOdds":{"wide":{"4-13":4.2,"4-17":10.5,"4-8":14.1,"13-17":9.9,"8-13":22.6,"8-17":38.2},"umaren":{},"trio":{"8-13-17":267.4,"4-5-13":222.0,"4-8-17":199.4}},"portfolios":{"std":{"bets":[{"role":"本線①","roleCls":"role-main","type":"win","nums":[13],"stake":1500,"odds":6.9,"note":"急坂×外差し最適の対抗○。阪神芝1600m複勝率39.8%(108戦)の岩田望来で主軸単勝。"},{"role":"本線②","roleCls":"role-main","type":"win","nums":[4],"stake":1200,"odds":5.0,"note":"調教最高G評価＆絶好2枠4番の万能本命◎。勝率17.5%で安定リターンを確保。"},{"role":"妙味①","roleCls":"role-val","type":"wide","nums":[8,13],"stake":1000,"odds":22.6,"note":"☆消耗特化イッペイ×○シェフザーデ。市場比1.30倍・下限22.6倍でEV 1.02。"},{"role":"妙味②","roleCls":"role-val","type":"wide","nums":[8,17],"stake":800,"odds":38.2,"note":"☆イッペイ×▲レッチュベルクの外差しペア。市場比1.30倍・下限38.2倍でEV 1.19。"},{"role":"一発枠","roleCls":"role-bom","type":"trio","nums":[8,13,17],"stake":500,"odds":267.4,"note":"先行総崩れの理想シナリオ決着。市場比1.52倍・EV 1.21のロマン枠。"}],"stats":{"totStake":5000,"allReal":true,"hitProb":0.3564,"profitProb":0.3564,"expRet":5004.1,"roi":1.0008,"avgGap":1.23}},"A":{"bets":[{"role":"本線①","roleCls":"role-main","type":"win","nums":[13],"stake":1500,"odds":6.9,"note":"消耗戦なら○シェフザーデが市場比1.25倍（買い目安6.9倍〜）の主役。"},{"role":"本線②","roleCls":"role-main","type":"win","nums":[17],"stake":1000,"odds":10.8,"note":"外差し全開で▲レッチュベルクが市場比1.26倍（買い目安10.8倍〜）。"},{"role":"妙味①","roleCls":"role-val","type":"win","nums":[8],"stake":800,"odds":19.3,"note":"消耗戦特化の☆イッペイが市場比1.35倍・EV 1.07へ浮上。単勝直撃。"},{"role":"妙味②","roleCls":"role-val","type":"wide","nums":[8,13],"stake":1000,"odds":22.6,"note":"持続適性◎同士の主力ワイド。消耗戦なら買い目安19.1倍〜（EV 1.18）。"},{"role":"一発枠","roleCls":"role-bom","type":"trio","nums":[8,13,17],"stake":700,"odds":267.4,"note":"差し持続3頭のワンツースリー。市場比1.94倍・EV 1.54の勝負ロマン。"}],"stats":{"totStake":5000,"allReal":true,"hitProb":0.3077,"profitProb":0.3077,"expRet":5613.2,"roi":1.1226,"avgGap":1.416}},"B":{"bets":[{"role":"本線①","roleCls":"role-main","type":"win","nums":[11],"stake":1800,"odds":3.8,"note":"スロー単騎なら⑪ブラッドバローズが勝率21.9%で首位奪還（買い目安4.6倍〜）。"},{"role":"本線②","roleCls":"role-main","type":"win","nums":[4],"stake":1200,"odds":5.0,"note":"好位インで立ち回れる◎④サトノハクマイ。スローでも堅実な対抗軸。"},{"role":"妙味①","roleCls":"role-val","type":"umaren","nums":[4,11],"stake":900,"odds":null,"note":"前残り本線馬連。実オッズ未取得のため手元画面で「13.0倍以上」を確認。"},{"role":"妙味②","roleCls":"role-val","type":"umaren","nums":[2,11],"stake":700,"odds":null,"note":"最内2番手②ブルージェイが+13%急浮上！手元画面で「16.4倍以上」が目安。"},{"role":"一発枠","roleCls":"role-bom","type":"trio","nums":[2,4,11],"stake":400,"odds":null,"note":"イン立ち回り3頭決着の3連複。手元画面で「30.3倍以上」が買い目安。"}],"stats":{"totStake":5000,"allReal":false,"hitProb":0.4202,"profitProb":null,"expRet":null,"roi":null,"avgGap":1.075}}},"spotlights":{"fav":[{"num":4,"tag":"本命◎・調教G評価の万能軸","body":"中山重馬場V＆サウジアラビアRCで最内接触ロスありながらタイム差なし2着。最終美浦坂路52.6-11.8馬なりは報知最高評価G。絶好2枠4番で両展開に対応できる。"},{"num":13,"tag":"対抗○・阪神1600m名手×持続脚","body":"デイリー杯2歳Sは3角下りで置かれながら再加速して0.1秒差2着。鞍上の岩田望来は過去3年の阪神芝1600mで108戦19勝（複勝率39.8%）と抜群の相性。消耗戦で真価。"},{"num":17,"tag":"単穴▲・稍重3馬身差×外差し","body":"東京稍重の傷んだインを突き抜けた3馬身差Vと新潟2歳S上がり32.8秒。父インディチャンプも阪神芝1600m勝率28.6%(14走)と好相性で、土曜2勝の坂井瑠星騎乗も心強い。"},{"num":11,"tag":"1番人気△・展開の鍵を握る最強格","body":"JRA-VAN血統1番手＆阪神1600m2勝の最上位格。ただ過去3勝はすべて少頭数スロー単騎逃げ。消耗戦ならAI控えめ評価だが、型Bスローに持ち込めば勝率21.9%で堂々の主役。"},{"num":2,"tag":"3番人気・無印（スローなら浮上）","body":"無傷3連勝＆阪神1600m複勝率61.3%(31戦)のルメール騎乗。ただし着差が0.5→0.1→0.0秒と縮小傾向で、初1600mの消耗戦×最内枠は割引。型Bなら+13%浮上。"}],"val":[{"num":8,"tag":"爆弾穴筆頭☆・市場比1.20倍（1位）","body":"京都1800m未勝利V＆萩S(稍重)は控えて3番手から快勝。血統的にも渋った馬場向きで、土曜阪神芝1600mを7人気で勝った浜中俊騎手とのコンビ。消耗戦の特注穴。"},{"num":5,"tag":"中穴△・560kg級パワー型","body":"JRA-VAN血統高評価（父コントレイル×母父Dubawi）。前走ベゴニア賞は前有利ラップを中団から0.2秒差2着。最終坂路54.3-12.2で報知A評価の急上昇馬。"},{"num":14,"tag":"伏兵△・無傷2連勝の勢い","body":"JRA-VAN血統高評価（イスラボニータ×ディープインパクト）。1400mを2連勝中で動きも良好だが、初マイルと鞍上のコース実績（10戦0連対）が課題のヒモ穴。"}],"trap":[{"num":12,"tag":"偽穴筆頭・市場比0.80倍（最低）","body":"京都1600m新馬の2馬身半差快勝で6番人気12.0倍だが、1000m61.5秒の超スロー戦。調教後-8kgで初の急坂・ハイペースを12.0倍で買うのは割高。"},{"num":6,"tag":"乗替過熱・市場比0.81倍","body":"前日落馬に伴う川田将雅騎手（阪神1600複47.1%・土曜芝2-2-0-1）への乗り替わりでオッズが急圧縮。しかし重賞2戦大敗・逃げ依存・初マイルで買い要素に乏しい。"},{"num":10,"tag":"平坦専科・複勝売れ筋も「薄い」","body":"武豊騎手との新コンビで話題だが2戦とも新潟平坦超スローのみ。同じ新潟2歳Sで0.2秒差完勝した17番(10.8倍)と差が小さい12.5倍は割高（実測複勝も単勝比で薄い）。"},{"num":9,"tag":"距離不安・短距離血統","body":"秋明菊賞32.8秒は鮮やかだが、母カレンモエ似の短距離型で1400m最適の診断。最終坂路56.5-13.0も平凡で消耗マイル戦は厳しい。"}]},"sim":{"keys":[0,400,800,1200,1420,1600],"stages":[{"label":"スタート","dist":0},{"label":"向正面","dist":520},{"label":"3〜4角","dist":1000},{"label":"直線急坂","dist":1380},{"label":"ゴール","dist":1600}],"focusNums":[4,13,17,8,11,5,2],"starNums":{"A":[4,13,17,8],"B":[11,4,2,13]},"traj":{"A":{"1":{"p":[0.0,-23.2,-24.4,-20.2,-15.5,-12.2],"l":[0.1,0.23,0.3,0.36,0.38,0.38]},"2":{"p":[0.0,-1.4,-1.5,-1.4,-9.2,-16.2],"l":[0.15,0.12,0.11,0.09,0.09,0.09]},"3":{"p":[0.0,-0.0,-0.0,-4.1,-14.0,-23.0],"l":[0.19,0.17,0.15,0.13,0.14,0.14]},"4":{"p":[0.0,-5.8,-6.1,-5.4,-3.1,-1.4],"l":[0.24,0.33,0.37,0.41,0.43,0.43]},"5":{"p":[0.0,-15.9,-16.7,-13.5,-8.9,-5.4],"l":[0.29,0.48,0.58,0.67,0.76,0.76]},"6":{"p":[0.0,-0.7,-0.8,-0.0,-10.0,-18.9],"l":[0.34,0.27,0.23,0.17,0.18,0.18]},"7":{"p":[0.0,-7.2,-7.6,-9.5,-15.0,-20.2],"l":[0.38,0.31,0.27,0.21,0.22,0.22]},"8":{"p":[0.0,-13.0,-13.7,-10.8,-7.0,-4.1],"l":[0.43,0.57,0.65,0.7,0.79,0.79]},"9":{"p":[0.0,-4.3,-4.6,-6.8,-10.2,-13.5],"l":[0.48,0.39,0.33,0.26,0.27,0.27]},"10":{"p":[0.0,-18.8,-19.8,-16.2,-12.3,-9.5],"l":[0.52,0.63,0.69,0.73,0.82,0.82]},"11":{"p":[0.0,-2.9,-3.0,-2.7,-6.9,-10.8],"l":[0.57,0.53,0.51,0.46,0.48,0.48]},"12":{"p":[0.0,-8.7,-9.1,-8.1,-11.5,-14.9],"l":[0.62,0.58,0.55,0.49,0.52,0.52]},"13":{"p":[0.0,-10.2,-10.7,-7.4,-3.3,-0.0],"l":[0.66,0.72,0.76,0.76,0.85,0.85]},"14":{"p":[0.0,-14.5,-15.2,-12.2,-9.8,-8.1],"l":[0.71,0.65,0.61,0.54,0.57,0.57]},"15":{"p":[0.0,-11.6,-12.2,-14.9,-18.1,-21.6],"l":[0.76,0.7,0.66,0.59,0.62,0.62]},"16":{"p":[0.0,-24.6,-25.9,-23.0,-19.6,-17.6],"l":[0.81,0.82,0.82,0.79,0.88,0.88]},"17":{"p":[0.0,-17.4,-18.3,-12.8,-7.2,-2.7],"l":[0.85,0.85,0.86,0.82,0.91,0.91]},"18":{"p":[0.0,-20.3,-21.3,-17.6,-11.5,-6.8],"l":[0.9,0.9,0.89,0.85,0.93,0.93]}},"B":{"1":{"p":[0.0,-23.2,-24.4,-20.2,-17.7,-16.2],"l":[0.1,0.23,0.3,0.36,0.38,0.38]},"2":{"p":[0.0,-1.4,-1.5,-1.4,-2.0,-2.7],"l":[0.15,0.12,0.11,0.09,0.09,0.09]},"3":{"p":[0.0,-5.8,-6.1,-8.1,-14.4,-20.2],"l":[0.19,0.16,0.15,0.12,0.13,0.13]},"4":{"p":[0.0,-4.3,-4.6,-2.7,-1.9,-1.4],"l":[0.24,0.2,0.18,0.15,0.16,0.16]},"5":{"p":[0.0,-17.4,-18.3,-16.2,-13.7,-12.2],"l":[0.29,0.48,0.58,0.67,0.76,0.76]},"6":{"p":[0.0,-2.9,-3.0,-4.1,-11.1,-17.6],"l":[0.34,0.28,0.24,0.19,0.2,0.2]},"7":{"p":[0.0,-8.7,-9.1,-10.8,-14.9,-18.9],"l":[0.38,0.4,0.41,0.41,0.43,0.43]},"8":{"p":[0.0,-13.0,-13.7,-12.2,-11.2,-10.8],"l":[0.43,0.45,0.46,0.46,0.48,0.48]},"9":{"p":[0.0,-7.2,-7.6,-6.8,-10.2,-13.5],"l":[0.48,0.37,0.3,0.22,0.23,0.23]},"10":{"p":[0.0,-18.8,-19.8,-14.9,-10.3,-6.8],"l":[0.52,0.62,0.68,0.71,0.8,0.8]},"11":{"p":[0.0,-0.0,-0.0,-0.0,-0.0,-0.0],"l":[0.57,0.43,0.36,0.26,0.27,0.27]},"12":{"p":[0.0,-5.1,-5.3,-5.4,-6.7,-8.1],"l":[0.62,0.58,0.55,0.49,0.52,0.52]},"13":{"p":[0.0,-10.2,-10.7,-8.8,-6.1,-4.1],"l":[0.66,0.71,0.74,0.74,0.83,0.83]},"14":{"p":[0.0,-14.5,-15.2,-13.5,-11.1,-9.5],"l":[0.71,0.65,0.61,0.54,0.57,0.57]},"15":{"p":[0.0,-11.6,-12.2,-14.9,-18.8,-23.0],"l":[0.76,0.7,0.66,0.59,0.62,0.62]},"16":{"p":[0.0,-24.6,-25.9,-23.0,-21.8,-21.6],"l":[0.81,0.81,0.82,0.78,0.87,0.87]},"17":{"p":[0.0,-20.3,-21.3,-16.9,-10.5,-5.4],"l":[0.85,0.85,0.85,0.81,0.9,0.9]},"18":{"p":[0.0,-21.8,-22.8,-18.9,-16.4,-14.9],"l":[0.9,0.9,0.89,0.85,0.93,0.93]}}},"commentary":{"A":[{"max":350,"title":"🎙️ スタート〜先行争い（0〜400m）","badge":"先行6頭が激突","text":"内から②ブルージェイ・③レゾルーティオ・⑥ロンドンガーズが主張。外6枠の⑪ブラッドバローズはハナを叩くのに脚を使わされ、④サトノハクマイは好位ポケットに収まる。"},{"max":780,"title":"🎙️ 向正面（400〜800m）","badge":"序盤ハイペース・消耗戦","text":"先行勢が横に広がって息が入らない前傾ラップ。⑬シェフザーデは中団外でじっくり脚をため、☆⑧イッペイも好位後ろで折り合い抜群。▲⑰レッチュベルクは大外から追走。"},{"max":1220,"title":"🎙️ 3〜4コーナー（800〜1200m）","badge":"傷んだ内を避け外へ","text":"Aコース最終日×小雨で内ラチ沿いが重く、逃げ馬勢の手応えが早くも怪しくなる。4角出口で◎④サトノハクマイが中目へ進路を取り、外から○⑬・☆⑧・▲⑰が一斉に仕掛ける！"},{"max":1480,"title":"🎙️ 直線〜阪神名物・急坂（1200〜1500m）","badge":"先行失速・持続力勝負","text":"残り200mの急坂で逃げた⑥③②と外を回された⑪の脚色が鈍る！力強く抜け出す◎④サトノハクマイに、外から○⑬シェフザーデの再加速と▲⑰レッチュベルクの剛脚が襲いかかる！"},{"max":1601,"title":"🎙️ ゴール前（1500〜1600m）","badge":"外差し持続型が決着！","text":"坂を登り切って○⑬・◎④・▲⑰が接戦！さらに消耗戦特化の☆⑧イッペイとパワー型△⑤ブレイクソロが雪崩れ込み、タフな持続力決着へ。"}],"B":[{"max":350,"title":"🎙️ スタート〜隊列確定（0〜400m）","badge":"⑪が楽に主導権","text":"初距離を警戒して各馬が牽制し合い、⑪ブラッドバローズがすんなり単騎でハナへ。最内の②ブルージェイが2番手、◎④サトノハクマイが3〜4番手の絶好位をキープ。"},{"max":780,"title":"🎙️ 向正面（400〜800m）","badge":"牽制スローペース","text":"⑪ブラッドバローズが野路菊S・デイリー杯と同じ理想のマイペースに落とす。縦長にならず一団のまま3コーナーへ。後方待機勢には苦しい流れ。"},{"max":1220,"title":"🎙️ 3〜4コーナー（800〜1200m）","badge":"余力十分の瞬発戦へ","text":"前が楽をしたまま4コーナーをカーブ。⑪ブラッドバローズが持ったままで直線へ向かい、直後から②ブルージェイと◎④サトノハクマイが追い出しを計る。"},{"max":1480,"title":"🎙️ 直線〜急坂（1200〜1500m）","badge":"直線ギアチェンジ勝負","text":"残り400mから一気に加速！⑪ブラッドバローズが二枚腰で粘り込み、インから◎④と②が並びかける。外からは○⑬・▲⑰・⑩が猛追するが届くか？"},{"max":1601,"title":"🎙️ ゴール前（1500〜1600m）","badge":"前残り・立ち回り決着","text":"スローの利を活かした⑪ブラッドバローズと◎④サトノハクマイが押し切り態勢。②ブルージェイ・○⑬シェフザーデが僅差で続く立ち回り決着。"}]}}};
+    /* === RACE_DATA_END === */
+
+    // =========================================================
+    // Generic Race-Agnostic Template Engine (v3.2 — Zero Benter JS!)
+    // =========================================================
+    const N = RACE_DATA.horses.length;
+    const TYPE_NAME = { win:'単勝', place:'複勝', umaren:'馬連', wide:'ワイド', trio:'3連複' };
+    const TYPE_NEED = { win:1, place:1, umaren:2, wide:2, trio:3 };
+    const WAKU_FILL = { 1:'#FFFFFF', 2:'#1E293B', 3:'#DC2626', 4:'#2563EB', 5:'#FACC15', 6:'#16A34A', 7:'#EA580C', 8:'#EC4899' };
+    const WAKU_TEXT = { 1:'#0F172A', 2:'#FFFFFF', 3:'#FFFFFF', 4:'#FFFFFF', 5:'#0F172A', 6:'#FFFFFF', 7:'#FFFFFF', 8:'#FFFFFF' };
+
+    let MASTER_MODE = 'std'; // 'A' | 'std' | 'B'
+
+    // Upper-triangle index lookup for Python-precomputed flat arrays
+    function pairIdx(i, j) {
+      if (i > j) { const t = i; i = j; j = t; }
+      return i * N - (i * (i + 1)) / 2 + (j - i - 1);
+    }
+    function trioIdx(i, j, k) {
+      const a = [i, j, k].sort((x, y) => x - y);
+      // C(N,3) - C(N-a0,3) + C(N-1-a0,2) - C(N-a1,2) + (a2 - a1 - 1)
+      const c3 = m => (m >= 3) ? (m * (m - 1) * (m - 2)) / 6 : 0;
+      const c2 = m => (m >= 2) ? (m * (m - 1)) / 2 : 0;
+      return (c3(N) - c3(N - a[0])) + (c2(N - 1 - a[0]) - c2(N - a[1])) + (a[2] - a[1] - 1);
+    }
+
+    function lookupProb(modeKey, type, nums) {
+      const pr = RACE_DATA.probs[modeKey];
+      const s = [...nums].sort((a, b) => a - b);
+      const idxs = s.map(x => x - 1);
+      if (type === 'win') return pr.win[idxs[0]];
+      if (type === 'place') return pr.top3[idxs[0]];
+      if (type === 'umaren') return pr.umaren[pairIdx(idxs[0], idxs[1])];
+      if (type === 'wide') return pr.wide[pairIdx(idxs[0], idxs[1])];
+      if (type === 'trio') return pr.trio[trioIdx(idxs[0], idxs[1], idxs[2])];
+      return 0;
+    }
+
+    function lookupRealOdds(type, nums) {
+      const s = [...nums].sort((a, b) => a - b);
+      if (type === 'win') return { odds: getHorseBase(s[0]).odds, label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 実測` };
+      if (type === 'place') return { odds: getHorseBase(s[0]).pLo, label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 複勝下限` };
+      const key = s.join('-');
+      const map = RACE_DATA.knownOdds[type] || {};
+      if (map[key] !== undefined) {
+        return { odds: map[key], label: `前日(${RACE_DATA.meta.oddsTime.slice(5)}) 実測${type==='wide'?'(下限)':''}` };
+      }
+      return { odds: null, label: '実オッズ未取得（仮オッズ不使用）' };
+    }
+
+    const getHorseBase = num => RACE_DATA.horses[num - 1];
+    function getHorseView(num, mode = MASTER_MODE) {
+      const h = getHorseBase(num);
+      const i = num - 1;
+      const a = RACE_DATA.probs[mode].win[i];
+      const q = RACE_DATA.probs.q.win[i];
+      const top3A = RACE_DATA.probs[mode].top3[i];
+      const gap = q > 0 ? a / q : 1;
+      const beWin = a > 0 ? 1 / a : 9999;
+      const winEV = a * h.odds;
+      let gapCls = 'gap-low', gapLabel = 'AI控えめ';
+      if (gap >= 1.15) { gapCls = 'gap-high'; gapLabel = 'AI強評価'; }
+      else if (gap >= 1.05) { gapCls = 'gap-up'; gapLabel = 'AIやや上'; }
+      else if (gap >= 0.94) { gapCls = 'gap-mid'; gapLabel = '市場並み'; }
+      return { ...h, a, q, top3A, gap, beWin, winEV, gapCls, gapLabel };
+    }
+    function getShiftPct(num) {
+      if (MASTER_MODE === 'std') return 0;
+      const aCur = RACE_DATA.probs[MASTER_MODE].win[num - 1];
+      const aStd = RACE_DATA.probs.std.win[num - 1];
+      return ((aCur / aStd) - 1) * 100;
+    }
+    function shiftBadgeHtml(num) {
+      const pct = getShiftPct(num);
+      if (pct >= 7) return `<span class="shift-pill shift-up tabular">📈急浮上 +${pct.toFixed(0)}%</span>`;
+      if (pct <= -7) return `<span class="shift-pill shift-dn tabular">📉割引 ${pct.toFixed(0)}%</span>`;
+      return '';
+    }
+    const wakuHtml = (w, n, sm=false) => `<span class="waku ${sm?'waku-sm':''} waku-${w}">${n}</span>`;
+    const markHtml = m => {
+      const map = { '◎':'m-honmei', '○':'m-taiko', '▲':'m-tanana', '☆':'m-hoshi', '△':'m-renka' };
+      return `<span class="mark-badge ${map[m] || 'm-none'}">${m || '・'}</span>`;
+    };
+
+    // =========================================================
+    // Master Mode Switching
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('syncToast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function setMasterMode(mode, silent = false) {
+      MASTER_MODE = mode;
+      ['A', 'std', 'B'].forEach(m => {
+        const el = document.getElementById(`msBtn-${m}`);
+        if (el) el.classList.toggle('active', m === mode);
+      });
+      const mInfo = RACE_DATA.modes[mode];
+      document.querySelectorAll('.js-mode-badge').forEach(el => {
+        el.textContent = mInfo.badge;
+        el.className = `mode-badge-inline ${mInfo.badgeCls} js-mode-badge`;
+      });
+
+      if (mode === 'A') simState.scen = 'A';
+      else if (mode === 'B') simState.scen = 'B';
+      updateSimTabsUI();
+
+      const surgeBtn = document.getElementById('btnFilterSurge');
+      if (mode === 'std') {
+        surgeBtn.style.display = 'none';
+        if (cardState.filter === 'surge') {
+          cardState.filter = 'all';
+          document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+        }
+      } else {
+        surgeBtn.style.display = 'inline-flex';
+      }
+
+      renderHero();
+      renderLapChart();
+      drawSim();
+      renderSpotTab();
+      renderHorseList();
+      renderGeminiPortfolio();
+      renderChkResult();
+      runRecommender();
+
+      if (!silent) {
+        const msgMap = {
+          std: '⚖️ AI標準に切替 — 公式基準データに戻しました',
+          A:   '🔥 型A（条件付き100:0）— 差し持続馬の勝率＆買い目安を更新！',
+          B:   '🐎 型B（条件付き0:100）— 前残り先行勢の勝率＆買い目安を更新！'
+        };
+        showToast(msgMap[mode]);
+      }
+    }
+
+    // =========================================================
+    // Hero & 3-Zone Lap Chart
+    // =========================================================
+    function renderHero() {
+      const mInfo = RACE_DATA.modes[MASTER_MODE];
+      const hero = document.getElementById('heroCard');
+      hero.className = `hero ${mInfo.heroCls}`;
+      document.getElementById('heroMeta').innerHTML = mInfo.chips.map(c => `<span class="hero-chip">${c}</span>`).join('');
+      document.getElementById('heroTitle').innerHTML = mInfo.title;
+      document.getElementById('heroLead').textContent = mInfo.lead;
+      document.getElementById('heroPickCaption').textContent = mInfo.pickCaption;
+
+      document.getElementById('heroPicks').innerHTML = mInfo.heroNums.map(num => {
+        const h = getHorseView(num);
+        const pct = getShiftPct(num);
+        let shiftTag = '';
+        if (pct >= 7) shiftTag = `<span class="hero-shift">↑ +${pct.toFixed(0)}%</span>`;
+        else if (pct <= -7) shiftTag = `<span class="hero-shift">↓ ${pct.toFixed(0)}%</span>`;
+        return `
+          <div class="hero-pick-item" onclick="jumpToHorse(${h.num})">
+            <div class="hero-pick-top">
+              <span class="hero-mark">${h.mark || '注'}</span>
+              ${wakuHtml(h.waku, h.num, true)}
+            </div>
+            <div class="hero-name">${h.name}</div>
+            <div class="hero-odds tabular">${h.odds.toFixed(1)}倍 / 比×${h.gap.toFixed(2)}</div>
+            ${shiftTag}
+          </div>`;
+      }).join('');
+    }
+
+    function renderLapChart() {
+      const lz = RACE_DATA.meta.lapZones;
+      const svg = document.getElementById('lapSvg');
+      const W = 600, H = 170, padL = 46, padR = 26, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = i => padL + (i / 2) * plotW;
+      const yOf = s => padT + ((100 - s) / 100) * plotH;
+
+      const isA = MASTER_MODE === 'A', isB = MASTER_MODE === 'B';
+      let out = '';
+
+      // 3 Zone subtle background columns
+      [0, 1, 2].forEach(i => {
+        const cx = xOf(i);
+        const bw = plotW / 3;
+        const bx = i === 0 ? padL : (i === 1 ? padL + bw : padL + 2 * bw);
+        out += `<rect x="${bx+2}" y="${padT}" width="${bw-4}" height="${plotH}" fill="${i===2 ? '#FEF3C7' : '#FFFFFF'}" opacity="${i===2 ? 0.65 : 0.7}" rx="8" />`;
+      });
+
+      // Horizontal pace guides
+      [{s:80, lb:'速い'}, {s:50, lb:'平均'}, {s:20, lb:'緩い'}].forEach(g => {
+        const y = yOf(g.s);
+        out += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="4 3" />`;
+        out += `<text x="${padL-6}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#64748B" font-weight="700">${g.lb}</text>`;
+      });
+
+      // X labels
+      lz.labels.forEach((lb, i) => {
+        out += `<text x="${xOf(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#334155" font-weight="800">${lb}</text>`;
+      });
+
+      // Type B curve
+      const ptsB = lz.B.scores.map((s, i) => `${xOf(i)},${yOf(s)}`).join(' ');
+      out += `<polyline fill="none" stroke="#2563EB" stroke-width="${isB?4.2:(isA?2:2.8)}" stroke-dasharray="${isB?'':'6 4'}" opacity="${isA?0.35:1}" points="${ptsB}" />`;
+      lz.B.scores.forEach((s, i) => {
+        const cx = xOf(i), cy = yOf(s);
+        out += `<circle cx="${cx}" cy="${cy}" r="${isB?5.5:3.8}" fill="#2563EB" stroke="#fff" stroke-width="1.5" opacity="${isA?0.35:1}" />`;
+        if (isB) {
+          out += `<text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">${lz.B.tags[i]}</text>`;
+        }
+      });
+
+      // Type A curve
+      const ptsA = lz.A.scores.map((s, i) => `${xOf(i)},${yOf(s)}`).join(' ');
+      out += `<polyline fill="none" stroke="#D97706" stroke-width="${isB?2:(isA?4.2:3.4)}" stroke-dasharray="${isB?'6 4':''}" opacity="${isB?0.35:1}" points="${ptsA}" />`;
+      lz.A.scores.forEach((s, i) => {
+        const cx = xOf(i), cy = yOf(s);
+        out += `<circle cx="${cx}" cy="${cy}" r="${isB?3.8:5.5}" fill="#D97706" stroke="#fff" stroke-width="1.5" opacity="${isB?0.35:1}" />`;
+        if (!isB) {
+          const dy = (i === 2) ? 16 : -10;
+          out += `<text x="${cx}" y="${cy + dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#B45309">${lz.A.tags[i]}</text>`;
+        }
+      });
+
+      svg.innerHTML = out;
+      document.getElementById('lapDynamicNote').innerHTML = RACE_DATA.modes[MASTER_MODE].lapNote;
+    }
+
+    // =========================================================
+    // Moving Simulation Board (Canvas)
+    // =========================================================
+    let simState = { scen: 'A', dist: 0, playing: false, speed: 1.0, showLabels: true, lastTs: 0 };
+
+    function updateSimTabsUI() {
+      document.getElementById('simScenA').classList.toggle('active', simState.scen === 'A');
+      document.getElementById('simScenB').classList.toggle('active', simState.scen === 'B');
+      const hint = document.getElementById('simSyncHint');
+      if (MASTER_MODE === 'std') {
+        hint.innerHTML = `<span>📌 AI標準のため両アニメを見比べ可能</span><button class="btn btn-soft btn-sm" style="min-height:26px;padding:2px 8px;font-size:10.5px;" onclick="setMasterMode('${simState.scen}')">この展開を全体へ適用</button>`;
+      } else if (MASTER_MODE === simState.scen) {
+        hint.innerHTML = `<span style="color:var(--turf);font-weight:700;">✅ 上部の展開マスタースイッチと完全同期中</span>`;
+      } else {
+        hint.innerHTML = `<span>👀 別展開をプレビュー中</span><button class="btn btn-primary btn-sm" style="min-height:26px;padding:2px 8px;font-size:10.5px;" onclick="setMasterMode('${simState.scen}')">型${simState.scen}を全体へ反映</button>`;
+      }
+    }
+
+    function interp(arr, dist) {
+      const keys = RACE_DATA.sim.keys;
+      for (let i = 0; i < keys.length - 1; i++) {
+        const d0 = keys[i], d1 = keys[i + 1];
+        if (dist >= d0 && dist <= d1) {
+          const t = (dist - d0) / (d1 - d0);
+          const st = t * t * (3 - 2 * t);
+          return arr[i] + (arr[i + 1] - arr[i]) * st;
+        }
+      }
+      return arr[arr.length - 1];
+    }
+
+    function drawSim() {
+      const canvas = document.getElementById('simCanvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      const distMax = RACE_DATA.meta.distance;
+      const d = simState.dist;
+      const traj = RACE_DATA.sim.traj[simState.scen];
+
+      const topH = 34;
+      ctx.fillStyle = '#0B3B24';
+      ctx.fillRect(0, 0, W, topH);
+      const mapL = 16, mapR = W - 16, mapY = 18;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(mapL, mapY); ctx.lineTo(mapR, mapY); ctx.stroke();
+
+      if (RACE_DATA.meta.hillZone) {
+        const [hz0, hz1] = RACE_DATA.meta.hillZone;
+        const hx0 = mapL + (hz0 / distMax) * (mapR - mapL);
+        const hx1 = mapL + (hz1 / distMax) * (mapR - mapL);
+        ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(hx0, mapY); ctx.lineTo(hx1, mapY); ctx.stroke();
+      }
+
+      const curX = mapL + (d / distMax) * (mapR - mapL);
+      ctx.strokeStyle = '#34D399'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(mapL, mapY); ctx.lineTo(curX, mapY); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(curX, mapY, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#D1FAE5'; ctx.font = 'bold 9.5px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText('スタート', mapL, 11);
+      ctx.textAlign = 'center'; ctx.fillText('3-4角', mapL + 0.62 * (mapR - mapL), 11);
+      ctx.fillStyle = '#FDE68A'; ctx.textAlign = 'right'; ctx.fillText('直線・GOAL', mapR, 11);
+
+      const trackTop = topH + 14, trackBot = H - 22, trackH = trackBot - trackTop;
+      const viewMeters = 36;
+      const camRight = d + 6, camLeft = camRight - viewMeters;
+      const xFromMeter = m => ((m - camLeft) / viewMeters) * W;
+
+      ctx.fillStyle = '#15803D';
+      ctx.fillRect(0, topH, W, H - topH);
+      const stripeStep = 4;
+      for (let sm = Math.floor(camLeft / stripeStep) * stripeStep; sm <= camRight + stripeStep; sm += stripeStep) {
+        if (Math.floor(sm / stripeStep) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fillRect(xFromMeter(sm), topH, (stripeStep / viewMeters) * W, H - topH);
+        }
+      }
+
+      if (RACE_DATA.meta.hillZone) {
+        const [hz0, hz1] = RACE_DATA.meta.hillZone;
+        const hStart = xFromMeter(hz0), hEnd = xFromMeter(hz1);
+        if (hEnd > 0 && hStart < W) {
+          const g = ctx.createLinearGradient(hStart, 0, hEnd, 0);
+          g.addColorStop(0, 'rgba(251, 191, 36, 0.04)');
+          g.addColorStop(0.5, 'rgba(251, 191, 36, 0.22)');
+          g.addColorStop(1, 'rgba(251, 191, 36, 0.06)');
+          ctx.fillStyle = g;
+          ctx.fillRect(Math.max(0, hStart), trackTop, Math.min(W, hEnd) - Math.max(0, hStart), trackH);
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.88)';
+          ctx.font = 'bold 11px "Noto Sans JP", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(RACE_DATA.meta.hillLabel || '▲ 急坂 ▲', (hStart + hEnd) / 2, trackBot - 8);
+        }
+      }
+
+      if (simState.scen === 'A' && RACE_DATA.meta.wornZoneText) {
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.34)';
+        ctx.fillRect(0, trackTop, W, trackH * 0.24);
+        ctx.fillStyle = 'rgba(254, 215, 170, 0.9)';
+        ctx.font = 'bold 10px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(RACE_DATA.meta.wornZoneText, 10, trackTop + 14);
+      }
+
+      ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0, trackTop - 3, W, 3.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(0, trackBot, W, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = 'bold 9.5px "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('← 内ラチ', W - 8, trackTop + 11);
+      ctx.fillText('外差しライン →', W - 8, trackBot + 14);
+
+      for (let dm = 0; dm <= distMax; dm += 200) {
+        const mx = xFromMeter(dm);
+        if (mx < -20 || mx > W + 20) continue;
+        ctx.strokeStyle = dm === distMax ? '#FDE047' : 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = dm === distMax ? 3.5 : 1.2;
+        ctx.setLineDash(dm === distMax ? [] : [4, 4]);
+        ctx.beginPath(); ctx.moveTo(mx, trackTop); ctx.lineTo(mx, trackBot); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = dm === distMax ? '#FEF08A' : 'rgba(255,255,255,0.85)';
+        ctx.font = dm === distMax ? '900 11px "Noto Sans JP", sans-serif' : '700 10px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(dm === distMax ? 'GOAL' : (dm === 0 ? 'START' : `残${distMax - dm}m`), mx, trackBot + 14);
+      }
+
+      const focusSet = new Set(RACE_DATA.sim.focusNums);
+      const starSet = new Set(RACE_DATA.sim.starNums[simState.scen]);
+      const order = [...RACE_DATA.horses].sort((a, b) => (focusSet.has(a.num)?1:0) - (focusSet.has(b.num)?1:0));
+
+      order.forEach(h => {
+        const tData = traj[String(h.num)];
+        const mPos = d + interp(tData.p, d);
+        const lane = interp(tData.l, d);
+        const hx = xFromMeter(mPos);
+        const hy = trackTop + 16 + lane * (trackH - 32);
+        const isFocus = focusSet.has(h.num);
+        const radius = isFocus ? 12 : 9.5;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.arc(hx + 1.5, hy + 2, radius, 0, Math.PI * 2); ctx.fill();
+
+        if (starSet.has(h.num)) {
+          ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(hx, hy, radius + 2.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = WAKU_FILL[h.waku];
+        ctx.beginPath(); ctx.arc(hx, hy, radius, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = h.waku === 1 ? '#334155' : 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 1.4; ctx.stroke();
+
+        ctx.fillStyle = WAKU_TEXT[h.waku];
+        ctx.font = `800 ${isFocus ? 11 : 9.5}px "Noto Sans JP", sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(h.num), hx, hy + 0.5);
+
+        if (simState.showLabels && isFocus) {
+          const lbl = `${h.mark || ''}${h.shortName}`;
+          ctx.font = '800 9.5px "Noto Sans JP", sans-serif';
+          const tw = ctx.measureText(lbl).width + 8;
+          const lx = Math.max(4, Math.min(W - tw - 4, hx - tw / 2));
+          const ly = hy - radius - 14;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.beginPath();
+          if (ctx.roundRect) { ctx.roundRect(lx, ly, tw, 13, 4); } else { ctx.rect(lx, ly, tw, 13); }
+          ctx.fill();
+          ctx.fillStyle = starSet.has(h.num) ? '#FEF08A' : '#E2E8F0';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, lx + tw / 2, ly + 6.8);
+        }
+      });
+
+      const rem = Math.max(0, Math.round(distMax - d));
+      document.getElementById('simDistLabel').textContent = rem === 0 ? '🏁 ゴール板通過！' : `残り ${rem}m`;
+      document.getElementById('simRange').value = Math.round(d);
+
+      const cList = RACE_DATA.sim.commentary[simState.scen];
+      const cItem = cList.find(c => d <= c.max) || cList[cList.length - 1];
+      document.getElementById('simStageTitle').textContent = cItem.title;
+      document.getElementById('simPaceBadge').textContent = cItem.badge;
+      document.getElementById('simCommentary').textContent = cItem.text;
+
+      const pills = document.querySelectorAll('.stage-pill');
+      let bestIdx = 0;
+      pills.forEach((p, idx) => { if (d >= Number(p.dataset.dist) - 80) bestIdx = idx; });
+      pills.forEach((p, idx) => p.classList.toggle('active', idx === bestIdx));
+    }
+
+    function simLoop(ts) {
+      if (!simState.playing) return;
+      if (!simState.lastTs) simState.lastTs = ts;
+      const dt = Math.min((ts - simState.lastTs) / 1000, 0.08);
+      simState.lastTs = ts;
+      simState.dist += dt * 115 * simState.speed;
+      if (simState.dist >= RACE_DATA.meta.distance) {
+        simState.dist = RACE_DATA.meta.distance;
+        simState.playing = false;
+        document.getElementById('simPlayBtn').textContent = '↺ もう一度再生';
+      }
+      drawSim();
+      if (simState.playing) requestAnimationFrame(simLoop);
+    }
+    function toggleSimPlay() {
+      if (simState.playing) {
+        simState.playing = false;
+        document.getElementById('simPlayBtn').textContent = '▶ 再生する';
+      } else {
+        if (simState.dist >= RACE_DATA.meta.distance - 2) simState.dist = 0;
+        simState.playing = true; simState.lastTs = 0;
+        document.getElementById('simPlayBtn').textContent = '⏸ 一時停止';
+        requestAnimationFrame(simLoop);
+      }
+    }
+    function setSimScenario(sc) { simState.scen = sc; updateSimTabsUI(); drawSim(); }
+    function jumpSimDist(val) {
+      simState.dist = val;
+      if (val === 0 && simState.playing) simState.lastTs = 0;
+      if (val >= RACE_DATA.meta.distance && simState.playing) {
+        simState.playing = false; document.getElementById('simPlayBtn').textContent = '▶ 再生する';
+      }
+      drawSim();
+    }
+    function cycleSimSpeed() {
+      const sp = [0.7, 1.0, 1.5];
+      simState.speed = sp[(sp.indexOf(simState.speed) + 1) % sp.length];
+      document.getElementById('simSpeedBtn').textContent = `速度 ${simState.speed.toFixed(1)}x`;
+    }
+    function toggleSimLabels() {
+      simState.showLabels = !simState.showLabels;
+      document.getElementById('simLabelBtn').textContent = simState.showLabels ? '印馬名ON' : '印馬名OFF';
+      drawSim();
+    }
+
+    // =========================================================
+    // Spotlights
+    // =========================================================
+    let currentSpotKey = 'fav';
+    function switchSpotTab(key, btn) {
+      currentSpotKey = key;
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSpotTab();
+    }
+    function renderSpotTab() {
+      const wrap = document.getElementById('spotContainer');
+      wrap.innerHTML = RACE_DATA.spotlights[currentSpotKey].map(item => {
+        const h = getHorseView(item.num);
+        const cardCls = h.gap >= 1.15 ? 'highlight' : (h.gap < 0.94 && currentSpotKey !== 'val' ? 'danger' : '');
+        return `
+          <div class="spot-card ${cardCls}">
+            <div class="spot-head">
+              <div class="spot-id">
+                ${wakuHtml(h.waku, h.num)}
+                ${markHtml(h.mark)}
+                <div>
+                  <div class="spot-name">${h.name} ${shiftBadgeHtml(h.num)}</div>
+                  <div class="spot-jockey">${h.jockey}${h.jockeyChange ? '（前日乗替）' : ''} ／ ${item.tag}</div>
+                </div>
+              </div>
+              <span class="gap-pill ${h.gapCls}">${h.gapLabel}</span>
+            </div>
+            <div class="spot-metrics tabular">
+              <span class="mini-tag">⏱️ ${h.lapTag}</span>
+              <span class="metric-tag">単勝 ${h.odds.toFixed(1)}倍</span>
+              <span class="metric-tag">買い目安 ${h.beWin.toFixed(1)}倍〜</span>
+              <span class="metric-tag">市場比 ×${h.gap.toFixed(2)}</span>
+              <span class="metric-tag">3着内 ${(h.top3A*100).toFixed(1)}%</span>
+            </div>
+            <p class="spot-body">${item.body}</p>
+            <div class="spot-weak"><strong>⚠️ 弱点・消し条件：</strong>${h.weak}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // Unified Newspaper Race Card (Pedigree + Jockey + 3-Run Strip)
+    // =========================================================
+    let cardState = { sort: 'num', filter: 'all', openNum: null };
+
+    function renderHorseList() {
+      const views = RACE_DATA.horses.map(h => getHorseView(h.num));
+      const mkCnt = views.filter(h => h.mark !== '').length;
+      const hiCnt = views.filter(h => h.gap >= 1.05).length;
+      const sgCnt = views.filter(h => getShiftPct(h.num) >= 7).length;
+      document.getElementById('btnFilterMarked').textContent = `公式印あり (${mkCnt})`;
+      document.getElementById('btnFilterHigh').textContent = `AI高評価のみ (${hiCnt})`;
+      document.getElementById('btnFilterSurge').textContent = `📈 急浮上のみ (${sgCnt})`;
+
+      let list = views;
+      if (cardState.filter === 'marked') list = list.filter(h => h.mark !== '');
+      else if (cardState.filter === 'high') list = list.filter(h => h.gap >= 1.05);
+      else if (cardState.filter === 'surge') list = list.filter(h => getShiftPct(h.num) >= 7);
+
+      if (cardState.sort === 'num') list.sort((x, y) => x.num - y.num);
+      else if (cardState.sort === 'odds') list.sort((x, y) => x.odds - y.odds);
+      else if (cardState.sort === 'a') list.sort((x, y) => y.a - x.a);
+      else if (cardState.sort === 'gap') list.sort((x, y) => y.gap - x.gap);
+
+      const container = document.getElementById('horseList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="note-muted" style="text-align:center;padding:18px 8px;">この展開モードでは該当馬がいません（フィルタを「全頭」に戻して確認できます）。</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(h => {
+        const isOpen = cardState.openNum === h.num;
+        const js = h.jockeyStats;
+        const ped = h.pedigree;
+        const jockeyBadges = [
+          h.jockeyChange ? `<span class="mini-tag warn">前日乗替</span>` : '',
+          js.satHot ? `<span class="mini-tag hot">土曜2勝</span>` : '',
+          (!js.lowSample && js.top3Rate >= 38) ? `<span class="mini-tag hot">コース◎</span>` : ''
+        ].join('');
+
+        const runsHtml = h.runs.map((r, idx) => {
+          const fc = r.finish === 1 ? 'fin-1' : (r.finish === 2 ? 'fin-2' : (r.finish === 3 ? 'fin-3' : 'fin-o'));
+          const diffTxt = r.diff === 0 ? '±0.0' : (r.diff > 0 ? `+${r.diff.toFixed(1)}` : r.diff.toFixed(1));
+          return `
+            <div class="run-row tabular">
+              <span class="fin-badge ${fc}">${r.finish}着</span>
+              <div class="run-main">
+                <div class="run-race">${idx+1}走前：${r.race}</div>
+                <div class="run-meta">${r.track}（${r.going}）｜通過 ${r.passing}｜上り ${r.last3f.toFixed(1)}｜着差 ${diffTxt}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        const placeSigBadge = h.placeSig === '厚い' ? `<span class="mini-tag hot">複勝売れ筋：厚い</span>`
+                            : (h.placeSig === '薄い' ? `<span class="mini-tag warn">複勝売れ筋：薄い</span>` : `<span class="mini-tag">複勝：中立</span>`);
+
+        return `
+          <div class="horse-row ${isOpen ? 'open' : ''}" id="hrow-${h.num}">
+            <button class="horse-summary" onclick="toggleHorseRow(${h.num})">
+              <div class="hr-top">
+                <div class="hr-left">
+                  ${wakuHtml(h.waku, h.num)}
+                  ${markHtml(h.mark)}
+                  <div class="hr-name-block">
+                    <div class="hr-name">${h.name} ${shiftBadgeHtml(h.num)}</div>
+                    <div class="hr-sub">
+                      <span>${h.jockey}</span>${jockeyBadges}
+                      <span>・${h.style}</span>
+                      <span class="mini-tag">${h.lapTag}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hr-right tabular">
+                  <div class="hr-odds-line">
+                    <span>${h.odds.toFixed(1)}倍</span>
+                    <span class="gap-pill ${h.gapCls}">${h.gapLabel}</span>
+                  </div>
+                  <div class="hr-fair">買い目安 ${h.beWin.toFixed(1)}倍〜 (比×${h.gap.toFixed(2)})</div>
+                </div>
+              </div>
+              <div class="hr-short">
+                <span>${h.short}</span>
+                <span class="hr-chevron">▼</span>
+              </div>
+            </button>
+
+            <div class="horse-detail">
+              <div class="detail-grid tabular">
+                <div class="d-stat">
+                  <div class="d-label">AI勝率（k=${RACE_DATA.meta.k}・市場比 ×${h.gap.toFixed(2)}）</div>
+                  <div class="d-val">${(h.a*100).toFixed(1)}% <span style="font-size:11px;color:var(--muted);">(市場 ${(h.q*100).toFixed(1)}%)</span></div>
+                  <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${Math.min(100, h.a*420)}%"></div></div>
+                </div>
+                <div class="d-stat">
+                  <div class="d-label">AI 3着内率（Benter式）</div>
+                  <div class="d-val">${(h.top3A*100).toFixed(1)}% <span style="font-size:11px;color:var(--muted);">(複 ${h.pLo}-${h.pHi})</span></div>
+                  <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${Math.min(100, h.top3A*180)}%;background:#2563EB;"></div></div>
+                </div>
+              </div>
+
+              <!-- 血統欄 -->
+              <div class="news-block">
+                <div class="news-title"><span>🧬 血統</span>${placeSigBadge}</div>
+                <div class="news-text">
+                  <strong>父 ${ped.sire}</strong> × 母父 ${ped.bms}（母 ${ped.dam}）<br>
+                  <span style="color:${ped.missing ? 'var(--muted)' : '#0F766E'};font-weight:700;">適性：${ped.note}</span>
+                </div>
+              </div>
+
+              <!-- 騎手コース相性欄 -->
+              <div class="news-block">
+                <div class="news-title">
+                  <span>🏇 騎手コース相性（${h.jockey}）</span>
+                  ${js.lowSample ? '<span class="mini-tag">※少母数</span>' : ''}
+                </div>
+                <div class="news-text tabular">
+                  <strong>${RACE_DATA.meta.venue}${RACE_DATA.meta.surface}${RACE_DATA.meta.distance}m</strong>（${js.period}）：<strong>${js.starts}戦</strong>｜勝率 ${js.winRate.toFixed(1)}%・複勝率 <strong>${js.top3Rate.toFixed(1)}%</strong><br>
+                  前日(土)${RACE_DATA.meta.venue}成績：<strong>${js.satRecord}</strong>
+                </div>
+              </div>
+
+              <!-- 簡易馬柱（直近最大3走） -->
+              <div class="news-block">
+                <div class="news-title"><span>🗞️ 近走馬柱（直近${h.runs.length}走）</span><span class="note-muted">脚質：${h.style}</span></div>
+                ${runsHtml}
+              </div>
+
+              <!-- 調教・馬体重・弱点 -->
+              <div class="news-block">
+                <div class="news-title"><span>⏱️ 最終追い切り＆調教後馬体重</span><strong class="tabular">${h.wt}</strong></div>
+                <div class="news-text">${h.train}</div>
+                <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #E2E8F0;font-size:11.5px;color:#475569;">
+                  <strong>⚠️ 弱点・消し条件：</strong>${h.weak}
+                </div>
+              </div>
+
+              <div class="detail-actions">
+                <button class="btn btn-soft btn-sm" onclick="sendToChecker(${h.num})">🧪 診断フォームへ</button>
+                <button class="btn btn-primary btn-sm" onclick="sendToRecommender(${h.num})">✨ 推し馬でお勧め</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleHorseRow(num) { cardState.openNum = (cardState.openNum === num) ? null : num; renderHorseList(); }
+    function setCardSort(key, btn) {
+      cardState.sort = key;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderHorseList();
+    }
+    function setCardFilter(key, btn) {
+      cardState.filter = key;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderHorseList();
+    }
+    function jumpToHorse(num) {
+      cardState.filter = 'all'; cardState.openNum = num;
+      document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      renderHorseList();
+      const el = document.getElementById(`hrow-${num}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // =========================================================
+    // Gemini 5,000円・厳選5点（仮オッズなし・事前計算済み厳密指標）
+    // =========================================================
+    function renderGeminiPortfolio() {
+      const mInfo = RACE_DATA.modes[MASTER_MODE];
+      const pObj = RACE_DATA.portfolios[MASTER_MODE];
+      const bets = pObj.bets;
+      const st = pObj.stats;
+
+      const banner = document.getElementById('portfolioModeBanner');
+      banner.innerHTML = mInfo.portBanner;
+      banner.setAttribute('style', `font-size:12px;font-weight:700;padding:9px 11px;border-radius:10px;margin-bottom:10px;line-height:1.5;${mInfo.portBannerStyle}`);
+
+      const thirdKpi = st.allReal
+        ? `<div class="kpi-box"><div class="kpi-label">AI見立て回収率</div><div class="kpi-val ${st.roi>=1?'green':'amber'}">${(st.roi*100).toFixed(1)}%</div></div>`
+        : `<div class="kpi-box"><div class="kpi-label">平均市場比(ズレ)</div><div class="kpi-val turf">×${st.avgGap.toFixed(2)}</div></div>`;
+
+      document.getElementById('portfolioKpis').innerHTML = `
+        <div class="kpi-box">
+          <div class="kpi-label">予算 / 点数</div>
+          <div class="kpi-val">${st.totStake.toLocaleString()}円<span style="font-size:11px;font-weight:700;color:var(--muted);"> / ${bets.length}点</span></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">的中率 (厳密)</div>
+          <div class="kpi-val turf">${(st.hitProb*100).toFixed(1)}%</div>
+        </div>
+        ${thirdKpi}`;
+
+      document.getElementById('geminiPortfolioList').innerHTML = bets.map(b => {
+        const pr = lookupProb(MASTER_MODE, b.type, b.nums);
+        const pq = lookupProb('q', b.type, b.nums);
+        const be = pr > 0 ? 1 / pr : 9999;
+        const gap = pq > 0 ? pr / pq : 1;
+        const badges = b.nums.map(n => {
+          const h = getHorseBase(n);
+          return `${wakuHtml(h.waku, h.num, true)}<span style="font-size:12px;font-weight:700;">${h.shortName}</span>`;
+        }).join('<span style="color:var(--muted);font-weight:800;">−</span>');
+
+        let oddsLine = '';
+        if (b.odds !== null) {
+          const ev = pr * b.odds;
+          const pay = Math.round(b.stake * b.odds);
+          oddsLine = `
+            <span>実測 <strong>${b.odds.toFixed(1)}倍</strong> → <strong>${pay.toLocaleString()}円</strong></span>
+            <span>的中 ${(pr*100).toFixed(1)}% / <strong style="color:${ev>=1?'var(--green)':'var(--turf)'}">EV ${ev.toFixed(2)}</strong></span>`;
+        } else {
+          oddsLine = `
+            <span>実オッズ未取得 → <strong style="color:var(--turf);">買い目安 ${be.toFixed(1)}倍〜</strong></span>
+            <span>的中 ${(pr*100).toFixed(1)}% / 市場比 <strong>×${gap.toFixed(2)}</strong></span>`;
+        }
+
+        return `
+          <div class="ticket-card">
+            <div class="ticket-top">
+              <div class="ticket-left">
+                <span class="role-tag ${b.roleCls}">${b.role}</span>
+                <span class="ticket-type">${TYPE_NAME[b.type]}</span>
+                ${badges}
+              </div>
+              <div class="ticket-stake tabular">${b.stake.toLocaleString()}円</div>
+            </div>
+            <div class="ticket-mid tabular">${oddsLine}</div>
+            <div class="ticket-note">${b.note}</div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('portfolioFootNote').innerHTML =
+        `<strong>📐 透明性メモ（k=${RACE_DATA.meta.k}・Benter式事前計算）：</strong>市場オッズを重視した保守ブレンド（k=${RACE_DATA.meta.k}、キャップ[${RACE_DATA.meta.cap[0]}, ${RACE_DATA.meta.cap[1]}]）からPythonで全着順を厳密計算。公式検証は<strong>AI標準（5,000円・5点）のみ</strong>をレース前に凍結し、実オッズ未取得の組合せには仮オッズを使いません。`;
+    }
+
+    // =========================================================
+    // Ticket Checker (NO FAKE ODDS -> Break-Even Odds + User Input)
+    // =========================================================
+    let chkState = { type: 'win', selected: [13], customOdds: '' };
+
+    function renderChkPad() {
+      document.getElementById('chkPad').innerHTML = RACE_DATA.horses.map(h => {
+        const sel = chkState.selected.includes(h.num);
+        return `
+          <button class="pad-btn ${sel ? 'selected' : ''}" onclick="toggleChkHorse(${h.num})">
+            ${wakuHtml(h.waku, h.num, true)}
+            <span class="pad-name">${h.shortName}</span>
+          </button>`;
+      }).join('');
+      document.getElementById('chkNeedText').textContent = `${TYPE_NEED[chkState.type]}頭選択（現在 ${chkState.selected.length}頭）`;
+      renderChkResult();
+    }
+
+    function setChkType(t, btn) {
+      chkState.type = t; chkState.customOdds = '';
+      const need = TYPE_NEED[t];
+      if (chkState.selected.length > need) chkState.selected = chkState.selected.slice(0, need);
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderChkPad();
+    }
+    function toggleChkHorse(num) {
+      const idx = chkState.selected.indexOf(num);
+      const need = TYPE_NEED[chkState.type];
+      chkState.customOdds = '';
+      if (idx >= 0) chkState.selected.splice(idx, 1);
+      else {
+        if (chkState.selected.length >= need) chkState.selected.shift();
+        chkState.selected.push(num);
+      }
+      renderChkPad();
+    }
+    function clearChkSelection() { chkState.selected = []; chkState.customOdds = ''; renderChkPad(); }
+
+    function renderChkResult() {
+      const area = document.getElementById('chkResultArea');
+      const need = TYPE_NEED[chkState.type];
+      if (chkState.selected.length < need) {
+        area.innerHTML = `<div class="result-panel" style="text-align:center;color:var(--muted);font-size:12.5px;">上の番号パッドからあと <strong>${need - chkState.selected.length}頭</strong> タップすると即座に「買い目安オッズ」を算出します。</div>`;
+        return;
+      }
+
+      const sorted = [...chkState.selected].sort((a, b) => a - b);
+      const pA = lookupProb(MASTER_MODE, chkState.type, sorted);
+      const pQ = lookupProb('q', chkState.type, sorted);
+      const pStd = lookupProb('std', chkState.type, sorted);
+      const beOdds = pA > 0 ? 1 / pA : 9999;
+      const gap = pQ > 0 ? pA / pQ : 1;
+      const realInfo = lookupRealOdds(chkState.type, sorted);
+
+      const parsedCustom = parseFloat(chkState.customOdds);
+      const hasCustom = !isNaN(parsedCustom) && parsedCustom >= 1.1;
+      const useOdds = hasCustom ? parsedCustom : realInfo.odds;
+      const inputVal = hasCustom ? parsedCustom.toFixed(1) : (realInfo.odds !== null ? realInfo.odds.toFixed(1) : '');
+
+      const badges = sorted.map(n => {
+        const h = getHorseBase(n);
+        return `${wakuHtml(h.waku, h.num, true)}<strong>${h.shortName}</strong>`;
+      }).join(' − ');
+
+      let judge = 'B', jTitle = '', jColor = '#0F766E', evBlock = '', comment = '';
+
+      if (useOdds !== null) {
+        const ev = pA * useOdds;
+        const evStd = pStd * useOdds;
+        const barPct = Math.min(100, Math.max(4, (ev / 1.5) * 100));
+        if (ev >= 1.10) {
+          judge = 'S'; jTitle = '🔥 プラス期待値（強い評価差）'; jColor = '#059669';
+          comment = `買い目安（${beOdds.toFixed(1)}倍〜）を十分に上回る実オッズです。AI見立ても市場比×${gap.toFixed(2)}と高く、積極的に検討したい組合せです。`;
+        } else if (ev >= 1.00) {
+          judge = 'A'; jTitle = '👍 買いライン突破（EV 1.00超）'; jColor = '#2563EB';
+          comment = `損益分岐オッズ（${beOdds.toFixed(1)}倍）を上回っています。当日にオッズが大きく下がらなければ合理的な狙い目です。`;
+        } else if (ev >= 0.85) {
+          judge = 'B'; jTitle = '👌 妥当・本線圏（許容ライン）'; jColor = '#0F766E';
+          comment = `JRA控除率（20〜25%）の壁をわずかに下回りますが、本命・対抗クラスの軸や保険としては納得できる水準です。`;
+        } else if (ev >= 0.72) {
+          judge = 'C'; jTitle = '⚠️ やや割高（オッズ低下注意）'; jColor = '#D97706';
+          comment = `AIの買い目安（${beOdds.toFixed(1)}倍〜）に対して実オッズが辛めです。どうしても買うなら金額を絞るのが無難です。`;
+        } else {
+          judge = 'D'; jTitle = '🛑 割高・見送り推奨'; jColor = '#DC2626';
+          comment = `的中確率（${(pA*100).toFixed(2)}%）に対して人気を集めすぎています。別の展開を信じる場合以外は見送り推奨です。`;
+        }
+        const diffHtml = MASTER_MODE !== 'std'
+          ? `<div style="font-size:11px;font-weight:700;color:#334155;margin-top:6px;background:rgba(255,255,255,0.75);padding:5px 8px;border-radius:7px;" class="tabular">🔄 展開連動：AI標準 EV <strong>${evStd.toFixed(2)}</strong> → 現在モード <strong>${ev.toFixed(2)}</strong>（${ev-evStd>=0?'+':''}${(ev-evStd).toFixed(2)}）</div>`
+          : '';
+        evBlock = `
+          <div class="detail-grid tabular" style="margin-top:0;">
+            <div class="d-stat"><div class="d-label">AI的中確率</div><div class="d-val">${(pA*100).toFixed(2)}%</div></div>
+            <div class="d-stat"><div class="d-label">実オッズ EV（見立て回収）</div><div class="d-val" style="color:${jColor};">${ev.toFixed(2)} <span style="font-size:11px;">(${(ev*100).toFixed(0)}%)</span></div></div>
+          </div>
+          <div class="ev-meter"><div class="ev-meter-fill" style="width:${barPct}%;background:${jColor};"></div><div class="ev-meter-mark"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:700;" class="tabular">
+            <span>EV 0.0</span><span>割高</span><span style="color:var(--ink);">▲ EV 1.00(買い目安)</span><span>1.5+</span>
+          </div>
+          ${diffHtml}`;
+      } else {
+        // Real odds NOT acquired -> Honest break-even display, NO fake EV!
+        if (gap >= 1.20) {
+          judge = 'A'; jTitle = '👀 AI強評価（実オッズ要確認）'; jColor = '#2563EB';
+          comment = `AIは世間より${Math.round((gap-1)*100)}%高く評価しています。手元のJRA画面で「${beOdds.toFixed(1)}倍以上」付いていれば期待値プラスです！`;
+        } else if (gap >= 1.00) {
+          judge = 'B'; jTitle = '👌 市場並み〜やや上（実オッズ確認）'; jColor = '#0F766E';
+          comment = `AIと世間の見立てが近い組合せです。上の入力欄に手元の実オッズを入れると、EVと買い判定を即座に計算します。`;
+        } else {
+          judge = 'C'; jTitle = '⚠️ AIは世間より控えめ評価'; jColor = '#D97706';
+          comment = `AI見立ては世間より${Math.round((1-gap)*100)}%控えめです。よほど甘いオッズ（${beOdds.toFixed(1)}倍以上）が付いていない限り割高になりやすい組合せです。`;
+        }
+        evBlock = `
+          <div class="detail-grid tabular" style="margin-top:0;">
+            <div class="d-stat"><div class="d-label">AI的中確率</div><div class="d-val">${(pA*100).toFixed(2)}%</div></div>
+            <div class="d-stat"><div class="d-label">AI見立て差（世間比）</div><div class="d-val" style="color:${jColor};">×${gap.toFixed(2)}</div></div>
+          </div>`;
+      }
+
+      area.innerHTML = `
+        <div class="odds-input-row">
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:800;">手元の最新オッズ（任意入力）</div>
+            <div class="note-muted">${hasCustom ? '手入力オッズでEV判定中' : realInfo.label}</div>
+          </div>
+          <input type="number" step="0.1" min="1.1" id="chkOddsInput" class="odds-input tabular" placeholder="${beOdds.toFixed(1)}" value="${inputVal}" />
+          <span style="font-weight:800;font-size:13px;">倍</span>
+        </div>
+
+        <div class="result-panel judge-${judge}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-weight:900;font-size:13px;background:#fff;padding:2px 8px;border-radius:6px;border:1px solid var(--border);">${TYPE_NAME[chkState.type]}</span>
+              ${badges}
+            </div>
+            <span style="font-weight:900;font-size:13px;color:${jColor};">${jTitle}</span>
+          </div>
+
+          <div class="be-hero tabular">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--turf-dark);">このオッズ以上なら買い！（損益分岐）</div>
+              <div class="note-muted">AI見立て差：市場比 <strong>×${gap.toFixed(2)}</strong></div>
+            </div>
+            <div class="be-big">${beOdds.toFixed(1)}倍〜</div>
+          </div>
+
+          ${evBlock}
+
+          <p style="margin:9px 0 0;font-size:12.5px;color:#1E293B;line-height:1.55;">
+            <strong>💬 AIひとこと診断：</strong>${comment}
+          </p>
+        </div>`;
+
+      document.getElementById('chkOddsInput').addEventListener('change', e => {
+        chkState.customOdds = e.target.value;
+        renderChkResult();
+      });
+    }
+
+    function sendToChecker(num) {
+      chkState.type = 'win'; chkState.selected = [num]; chkState.customOdds = '';
+      document.querySelectorAll('#chkTypeTabs .seg-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      renderChkPad();
+      document.getElementById('checker').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // Preference Recommender (NO FAKE ODDS — Ranked by Prob & Market Gap)
+    // =========================================================
+    let recState = { budget: 5000, style: 'balanced' };
+
+    function setRecBudget(b, btn) {
+      recState.budget = b;
+      btn.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active'); runRecommender();
+    }
+    function setRecStyle(s, btn) {
+      recState.style = s;
+      btn.parentElement.querySelectorAll('.style-card').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active'); runRecommender();
+    }
+    function sendToRecommender(num) {
+      document.getElementById('recFavHorse').value = String(num);
+      runRecommender();
+      document.getElementById('recommender').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function runRecommender() {
+      const budget = recState.budget;
+      const style = recState.style;
+      const favNum = Number(document.getElementById('recFavHorse').value);
+      const mInfo = RACE_DATA.modes[MASTER_MODE];
+
+      document.getElementById('recSyncInfo').innerHTML =
+        `🔗 <strong>適用中の展開前提：${mInfo.badge}</strong>（実オッズ未取得の組合せには仮オッズを使わず「買い目安オッズ」を表示します）`;
+
+      const views = RACE_DATA.horses.map(h => getHorseView(h.num));
+      const topPool = [...views].sort((x, y) => y.a - x.a).slice(0, 8).map(h => h.num);
+      if (favNum > 0 && !topPool.includes(favNum)) topPool.push(favNum);
+
+      const candidates = [];
+      const addCand = (type, nums) => {
+        const p = lookupProb(MASTER_MODE, type, nums);
+        const pq = lookupProb('q', type, nums);
+        if (p <= 0 || pq <= 0) return;
+        const gap = p / pq;
+        const real = lookupRealOdds(type, nums);
+        candidates.push({ type, nums, p, gap, be: 1 / p, odds: real.odds });
+      };
+
+      topPool.forEach(n => { addCand('win', [n]); addCand('place', [n]); });
+      for (let i = 0; i < topPool.length; i++) {
+        for (let j = i + 1; j < topPool.length; j++) {
+          const pair = [topPool[i], topPool[j]].sort((a, b) => a - b);
+          addCand('wide', pair);
+          addCand('umaren', pair);
+        }
+      }
+      const trioPool = topPool.slice(0, 6);
+      if (favNum > 0 && !trioPool.includes(favNum)) trioPool.push(favNum);
+      for (let i = 0; i < trioPool.length; i++) {
+        for (let j = i + 1; j < trioPool.length; j++) {
+          for (let k = j + 1; k < trioPool.length; k++) {
+            const tri = [trioPool[i], trioPool[j], trioPool[k]].sort((a, b) => a - b);
+            addCand('trio', tri);
+          }
+        }
+      }
+
+      let pool = favNum > 0 ? candidates.filter(c => c.nums.includes(favNum)) : candidates;
+      let chosen = [];
+
+      if (style === 'steady') {
+        const singles = pool.filter(c => (c.type === 'place' || c.type === 'win') && c.p >= 0.14 && c.gap >= 0.96)
+          .sort((a, b) => (b.gap * 0.7 + b.p * 1.2) - (a.gap * 0.7 + a.p * 1.2));
+        const wides = pool.filter(c => c.type === 'wide' && c.p >= 0.05 && c.gap >= 1.02)
+          .sort((a, b) => (b.gap * 0.9 + b.p * 3.0) - (a.gap * 0.9 + a.p * 3.0));
+        if (singles[0]) chosen.push({ ...singles[0], role:'堅実軸', cls:'role-main', w:0.40 });
+        wides.slice(0, 3).forEach((w, idx) => chosen.push({ ...w, role:`安定相手${idx+1}`, cls:'role-val', w: idx===0 ? 0.26 : 0.17 }));
+      } else if (style === 'balanced') {
+        const wins = pool.filter(c => c.type === 'win' && c.p >= 0.07 && c.gap >= 1.02)
+          .sort((a, b) => (b.gap * 1.2 + b.p * 1.4) - (a.gap * 1.2 + a.p * 1.4));
+        const pairs = pool.filter(c => (c.type === 'wide' || c.type === 'umaren') && c.p >= 0.025 && c.gap >= 1.08)
+          .sort((a, b) => (b.gap * 1.3 + b.p * 1.5 + (b.odds ? 0.06 : 0)) - (a.gap * 1.3 + a.p * 1.5 + (a.odds ? 0.06 : 0)));
+        const trios = pool.filter(c => c.type === 'trio' && c.p >= 0.004 && c.gap >= 1.15)
+          .sort((a, b) => (b.gap + (b.odds ? 0.08 : 0)) - (a.gap + (a.odds ? 0.08 : 0)));
+        if (wins[0]) chosen.push({ ...wins[0], role:'本線', cls:'role-main', w:0.32 });
+        if (wins[1] && favNum === 0) chosen.push({ ...wins[1], role:'本線②', cls:'role-main', w:0.22 });
+        pairs.slice(0, 2).forEach((w, idx) => chosen.push({ ...w, role:`評価差${idx+1}`, cls:'role-val', w:0.18 }));
+        if (trios[0]) chosen.push({ ...trios[0], role:'一発枠', cls:'role-bom', w:0.10 });
+      } else {
+        const mids = pool.filter(c => (c.type === 'umaren' || c.type === 'win') && c.be >= 10 && c.gap >= 1.10)
+          .sort((a, b) => b.gap - a.gap);
+        const wides = pool.filter(c => c.type === 'wide' && c.be >= 15 && c.gap >= 1.12)
+          .sort((a, b) => (b.gap + (b.odds ? 0.08 : 0)) - (a.gap + (a.odds ? 0.08 : 0)));
+        const trios = pool.filter(c => c.type === 'trio' && c.be >= 50 && c.p >= 0.0025 && c.gap >= 1.18)
+          .sort((a, b) => (b.gap * Math.pow(b.p, 0.25)) - (a.gap * Math.pow(a.p, 0.25)));
+        if (mids[0]) chosen.push({ ...mids[0], role:'穴本線', cls:'role-val', w:0.25 });
+        if (wides[0]) chosen.push({ ...wides[0], role:'穴ワイド', cls:'role-val', w:0.25 });
+        trios.slice(0, 3).forEach((t, idx) => chosen.push({ ...t, role:`ロマン${idx+1}`, cls:'role-bom', w: idx===0 ? 0.20 : 0.15 }));
+      }
+
+      if (chosen.length === 0) {
+        const fb = [...pool].sort((a, b) => b.gap - a.gap).slice(0, 3);
+        fb.forEach((c, idx) => chosen.push({ ...c, role:`推し馬狙い${idx+1}`, cls:'role-val', w:1/fb.length }));
+      }
+
+      const wSum = chosen.reduce((acc, c) => acc + c.w, 0);
+      let used = 0;
+      chosen.forEach(c => { c.stake = Math.max(100, Math.floor(((budget * (c.w / wSum)) / 100)) * 100); used += c.stake; });
+      let diff = budget - used;
+      if (diff !== 0) chosen[0].stake = Math.max(100, chosen[0].stake + diff);
+      while (chosen.reduce((a, c) => a + c.stake, 0) > budget && chosen.length > 1) {
+        chosen.pop();
+        const rem = budget - chosen.reduce((a, c) => a + c.stake, 0);
+        if (rem > 0) chosen[0].stake += rem;
+      }
+
+      const avgGap = chosen.reduce((acc, c) => acc + c.stake * c.gap, 0) / budget;
+      const approxHit = Math.min(0.85, 1 - chosen.reduce((acc, c) => acc * (1 - c.p), 1));
+      const favLabel = favNum > 0 ? `推し馬：${favNum}番${getHorseBase(favNum).name}` : '推し馬：指定なし（AI最適）';
+
+      document.getElementById('recOutput').innerHTML = `
+        <div style="background:var(--turf-pale);border:1px solid #99F6E4;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--turf-dark);margin-bottom:6px;">
+            🎯 提案結果（${favLabel} ／ 厳選${chosen.length}点）
+          </div>
+          <div class="kpi-row tabular" style="margin-bottom:0;">
+            <div class="kpi-box" style="background:#fff;">
+              <div class="kpi-label">合計予算</div>
+              <div class="kpi-val">${budget.toLocaleString()}円</div>
+            </div>
+            <div class="kpi-box" style="background:#fff;">
+              <div class="kpi-label">的中目安</div>
+              <div class="kpi-val turf">約${(approxHit*100).toFixed(0)}%</div>
+            </div>
+            <div class="kpi-box" style="background:#fff;">
+              <div class="kpi-label">平均AI見立て差</div>
+              <div class="kpi-val ${avgGap>=1.10?'green':'turf'}">×${avgGap.toFixed(2)}</div>
+            </div>
+          </div>
+        </div>
+        ${chosen.map(c => {
+          const badges = c.nums.map(n => {
+            const h = getHorseBase(n);
+            return `${wakuHtml(h.waku, h.num, true)}<span style="font-size:12px;font-weight:700;">${h.shortName}</span>`;
+          }).join('<span style="color:var(--muted);font-weight:800;">−</span>');
+          const midHtml = c.odds !== null
+            ? `<span>実測 <strong>${c.odds.toFixed(1)}倍</strong>（EV <strong>${(c.p*c.odds).toFixed(2)}</strong>）</span>
+               <span>的中 ${(c.p*100).toFixed(1)}% / 市場比 <strong>×${c.gap.toFixed(2)}</strong></span>`
+            : `<span><strong style="color:var(--turf);">買い目安 ${c.be.toFixed(1)}倍〜</strong>（実オッズ確認）</span>
+               <span>的中 ${(c.p*100).toFixed(1)}% / 市場比 <strong>×${c.gap.toFixed(2)}</strong></span>`;
+          return `
+            <div class="ticket-card">
+              <div class="ticket-top">
+                <div class="ticket-left">
+                  <span class="role-tag ${c.cls}">${c.role}</span>
+                  <span class="ticket-type">${TYPE_NAME[c.type]}</span>
+                  ${badges}
+                </div>
+                <div class="ticket-stake tabular">${c.stake.toLocaleString()}円</div>
+              </div>
+              <div class="ticket-mid tabular">${midHtml}</div>
+            </div>`;
+        }).join('')}
+        <p class="note-muted" style="margin:8px 2px 0;">
+          ※手元のJRA最新オッズが「買い目安」以上なら期待値プラスです。未取得の連系に仮オッズは一切使用していません。
+        </p>`;
+    }
+
+    // =========================================================
+    // Init
+    // =========================================================
+    function init() {
+      const m = RACE_DATA.meta;
+      document.getElementById('hdrGrade').textContent = m.grade;
+      document.getElementById('hdrTitle').textContent = `${m.raceName} 予想新聞＆診断`;
+      document.getElementById('hdrSub').textContent = `${m.courseDesc}・${m.oddsTime}オッズ`;
+      document.getElementById('hdrVer').textContent = RACE_DATA.version;
+      document.getElementById('lapCourseSub').textContent = `${m.venue}${m.surface}${m.distance}m`;
+      document.getElementById('paceRuleBox').innerHTML = `<strong>📏 レース後の答え合わせ基準（事前宣言）：</strong>${m.paceRule}`;
+      document.getElementById('simRange').max = m.distance;
+      document.getElementById('simMaxLabel').textContent = `ゴール ${m.distance}m`;
+      document.getElementById('appFooter').innerHTML =
+        `${m.raceFullName} 予想新聞＆診断アプリ（${RACE_DATA.version}）<br>※${m.oddsTime}時点の${m.oddsSource}オッズおよび事前データに基づく構成です。`;
+
+      // Build Master Switch
+      document.getElementById('masterSwitchBar').innerHTML = ['A', 'std', 'B'].map(k => {
+        const md = RACE_DATA.modes[k];
+        return `<button class="ms-btn mode-${k} ${k==='std'?'active':''}" id="msBtn-${k}" onclick="setMasterMode('${k}')">
+          <span>${md.btnTitle}</span><span class="ms-sub tabular">${md.btnSub}</span></button>`;
+      }).join('');
+
+      // Story cards
+      document.getElementById('storyGrid').innerHTML = m.storyPoints.map(pt =>
+        `<div class="story-box"><div class="story-num">${pt.num}</div><h3 class="story-h">${pt.title}</h3><p class="story-p">${pt.body}</p></div>`
+      ).join('');
+
+      // Lap legend
+      document.getElementById('lapLegend').innerHTML = `
+        <span><span class="leg-dot" style="background:#D97706"></span>${m.lapZones.A.label}</span>
+        <span><span class="leg-dot" style="background:#2563EB"></span>${m.lapZones.B.label}</span>`;
+
+      // Stage pills
+      document.getElementById('stagePills').innerHTML = RACE_DATA.sim.stages.map((st, idx) =>
+        `<button class="stage-pill ${idx===0?'active':''}" data-dist="${st.dist}" onclick="jumpSimDist(${st.dist})">${st.label}</button>`
+      ).join('');
+
+      // Spotlight tabs
+      const sp = RACE_DATA.spotlights;
+      document.getElementById('spotTabs').innerHTML = `
+        <button class="seg-btn active" onclick="switchSpotTab('fav', this)">人気馬精査 (${sp.fav.length})</button>
+        <button class="seg-btn" onclick="switchSpotTab('val', this)">中穴・爆弾 (${sp.val.length})</button>
+        <button class="seg-btn" onclick="switchSpotTab('trap', this)">買えない偽穴 (${sp.trap.length})</button>`;
+
+      // Favorite horse dropdown
+      const sel = document.getElementById('recFavHorse');
+      RACE_DATA.horses.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = String(h.num);
+        opt.textContent = `${h.num}番 ${h.name}（${h.mark || '無'}・${h.odds.toFixed(1)}倍）`;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById('simRange').addEventListener('input', e => {
+        simState.dist = Number(e.target.value);
+        drawSim();
+      });
+
+      renderChkPad();
+      setMasterMode('std', true);
+      window.addEventListener('resize', drawSim);
+
+      // Scroll spy
+      const navItems = document.querySelectorAll('.bnav-item');
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY + 190;
+        let current = 'story';
+        ['story','sim','picks','card','portfolio','checker','recommender'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= y) current = id;
+        });
+        navItems.forEach(a => a.classList.toggle('active', a.dataset.sec.split(',').includes(current)));
+      }, { passive: true });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

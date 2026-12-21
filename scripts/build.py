@@ -1,0 +1,633 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+keiba-g1-news builder (v3.2) — Python標準ライブラリのみ動作（pip不要）
+
+使い方:
+  python3 scripts/build.py
+    -> data/YYYY/YYYY-MM-DD_slug/input.json を全件ビルドして races/YYYY/YYYY-MM-DD_slug.html を生成
+    -> 同時に index.html（最新レース案内＋過去GⅠアーカイブ＋成績表）を自動更新
+
+  python3 scripts/build.py data/2026/2026-12-27_arima-kinen/input.json
+    -> 指定した1レースをビルド＋ index.html を自動更新
+"""
+
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+RACES_DIR = ROOT / "races"
+TEMPLATE_PATH = ROOT / "template" / "race_v3_2.html"
+INDEX_PATH = ROOT / "index.html"
+
+LANE_MAP = {"内": 0.18, "中": 0.50, "外": 0.80}
+
+
+def validate_input(data: dict, src: Path) -> None:
+    horses = data.get("horses", [])
+    n = len(horses)
+    if n < 2:
+        raise ValueError(f"[{src}] 出走頭数が少なすぎます: {n}")
+
+    nums = [h["num"] for h in horses]
+    if sorted(nums) != list(range(1, n + 1)):
+        raise ValueError(f"[{src}] 馬番が 1..{n} の連番になっていません: {nums}")
+
+    names = [h["name"] for h in horses]
+    if len(set(names)) != n:
+        raise ValueError(f"[{src}] 馬名に重複があります")
+
+    sum_a = sum(float(h["sA"]) for h in horses)
+    sum_b = sum(float(h["sB"]) for h in horses)
+    if not (0.95 <= sum_a <= 1.05):
+        raise ValueError(f"[{src}] sA の合計が 1.00 から大きく外れています: {sum_a:.4f}")
+    if not (0.95 <= sum_b <= 1.05):
+        raise ValueError(f"[{src}] sB の合計が 1.00 から大きく外れています: {sum_b:.4f}")
+    if abs(sum_a - 1.0) > 0.002:
+        print(f"[WARN] {src}: sA合計={sum_a:.4f} -> 自動正規化します")
+    if abs(sum_b - 1.0) > 0.002:
+        print(f"[WARN] {src}: sB合計={sum_b:.4f} -> 自動正規化します")
+
+    for h in horses:
+        if float(h["sA"]) <= 0 or float(h["sB"]) <= 0:
+            raise ValueError(f"[{src}] #{h['num']} {h['name']}: sA/sB に 0 以下が含まれています（最低0.001以上）")
+        if float(h["odds"]) <= 1.0:
+            raise ValueError(f"[{src}] #{h['num']} {h['name']}: 単勝オッズが不正です: {h['odds']}")
+
+
+def compute_place_signal(p_lo: list, p_hi: list, top3_q: list[float]) -> list[str]:
+    sigs = []
+    for lo, hi, t3 in zip(p_lo, p_hi, top3_q):
+        if lo is None or hi is None or float(lo) <= 0:
+            sigs.append("中立")
+            continue
+        mid = (float(lo) + float(hi)) / 2.0
+        implied = 0.80 / mid
+        ratio = implied / t3 if t3 > 0 else 1.0
+        if ratio >= 1.18:
+            sigs.append("厚い")
+        elif ratio <= 0.82:
+            sigs.append("薄い")
+        else:
+            sigs.append("中立")
+    return sigs
+
+
+def benter_precompute(probs: list[float], lam: float = 0.81, gam: float = 0.65) -> dict:
+    n = len(probs)
+    p2 = [p ** lam for p in probs]
+    p3 = [p ** gam for p in probs]
+    s2 = sum(p2)
+    s3 = sum(p3)
+
+    top3 = [0.0] * n
+    umaren = {}
+    wide = {}
+    trio = {}
+
+    for i in range(n):
+        pi = probs[i]
+        d2 = s2 - p2[i]
+        p3i = p3[i]
+        for j in range(n):
+            if j == i:
+                continue
+            pij = pi * (p2[j] / d2)
+            pair_key = (i, j) if i < j else (j, i)
+            umaren[pair_key] = umaren.get(pair_key, 0.0) + pij
+            d3 = s3 - p3i - p3[j]
+            for k in range(n):
+                if k == i or k == j:
+                    continue
+                pijk = pij * (p3[k] / d3)
+                top3[i] += pijk
+                top3[j] += pijk
+                top3[k] += pijk
+                for x, y in ((i, j), (i, k), (j, k)):
+                    pk = (x, y) if x < y else (y, x)
+                    wide[pk] = wide.get(pk, 0.0) + pijk
+                tk = tuple(sorted((i, j, k)))
+                trio[tk] = trio.get(tk, 0.0) + pijk
+
+    uma_flat = [round(umaren.get((i, j), 0.0), 6) for i in range(n) for j in range(i + 1, n)]
+    wide_flat = [round(wide.get((i, j), 0.0), 6) for i in range(n) for j in range(i + 1, n)]
+    trio_flat = [
+        round(trio.get((i, j, k), 0.0), 6)
+        for i in range(n)
+        for j in range(i + 1, n)
+        for k in range(j + 1, n)
+    ]
+
+    return {
+        "win": [round(x, 6) for x in probs],
+        "top3": [round(x, 6) for x in top3],
+        "umaren": uma_flat,
+        "wide": wide_flat,
+        "trio": trio_flat,
+        "_raw": (probs, top3, umaren, wide, trio),
+    }
+
+
+def calc_adjusted(q: list[float], sA: list[float], sB: list[float], wA: float, wB: float, k: float, cap: tuple[float, float]) -> list[float]:
+    m_raw = [wA * a + wB * b for a, b in zip(sA, sB)]
+    m_sum = sum(m_raw)
+    m = [x / m_sum for x in m_raw]
+    lo, hi = cap
+    r = [min(hi, max(lo, (mi / qi) ** k)) for mi, qi in zip(m, q)]
+    a_raw = [qi * ri for qi, ri in zip(q, r)]
+    a_sum = sum(a_raw)
+    return [x / a_sum for x in a_raw]
+
+
+def generate_trajectories(horses: list[dict], key: str) -> dict:
+    n = len(horses)
+    by_lane = {"内": [], "中": [], "外": []}
+    for h in horses:
+        spec = h[key]
+        lp = spec[3] if len(spec) >= 4 and spec[3] in LANE_MAP else "中"
+        by_lane[lp].append(h["num"])
+
+    lane_target = {}
+    for lkey, nums in by_lane.items():
+        base = LANE_MAP[lkey]
+        cnt = len(nums)
+        spread = 0.24 if lkey == "中" else 0.18
+        for idx, num in enumerate(nums):
+            off = (idx / max(1, cnt - 1) - 0.5) * spread if cnt > 1 else 0.0
+            lane_target[num] = round(max(0.08, min(0.92, base + off)), 2)
+
+    out = {}
+    for h in horses:
+        num = h["num"]
+        er, c4, fr, lp = h[key]
+        p_e = -(float(er) - 1.0) * 1.45
+        p_m = p_e * 1.05
+        p_4 = -(float(c4) - 1.0) * 1.35
+        p_s = p_4 * 0.45 + (-(float(fr) - 1.0) * 1.30) * 0.55
+        p_f = -(float(fr) - 1.0) * 1.35
+
+        l_gate = round(0.10 + ((num - 1) / max(1, n - 1)) * 0.80, 2)
+        l_t = lane_target[num]
+        l_early = round(l_gate * 0.55 + l_t * 0.45, 2)
+        l_mid = round(l_gate * 0.30 + l_t * 0.70, 2)
+        l_c4 = round(l_t * 0.95, 2)
+        l_str = round(min(0.93, l_t + (0.05 if lp == "外" else 0.0)), 2)
+
+        out[str(num)] = {
+            "p": [0.0, round(p_e, 1), round(p_m, 1), round(p_4, 1), round(p_s, 1), round(p_f, 1)],
+            "l": [l_gate, l_early, l_mid, l_c4, l_str, l_str],
+        }
+    return out
+
+
+def exact_portfolio_stats(mode_raw: tuple, q_raw: tuple, bets: list[dict], lam: float = 0.81, gam: float = 0.65) -> dict:
+    p, top3, uma, wide, trio = mode_raw
+    pq, t3q, umaq, wideq, trioq = q_raw
+    n = len(p)
+    p2 = [x ** lam for x in p]
+    p3 = [x ** gam for x in p]
+    s2 = sum(p2)
+    s3 = sum(p3)
+    tot = sum(int(b["stake"]) for b in bets)
+    all_real = all(b.get("odds") is not None for b in bets)
+
+    hit_p = 0.0
+    prof_p = 0.0
+    exp_ret = 0.0
+    for i in range(n):
+        d2 = s2 - p2[i]
+        for j in range(n):
+            if j == i:
+                continue
+            pij = p[i] * (p2[j] / d2)
+            d3 = s3 - p3[i] - p3[j]
+            for k in range(n):
+                if k == i or k == j:
+                    continue
+                pijk = pij * (p3[k] / d3)
+                t3 = {i + 1, j + 1, k + 1}
+                t2 = {i + 1, j + 1}
+                hit_any = False
+                ret = 0.0
+                for b in bets:
+                    bt, cb, st, od = b["type"], b["nums"], b["stake"], b.get("odds")
+                    hit = False
+                    if bt == "win":
+                        hit = (i + 1) == cb[0]
+                    elif bt == "place":
+                        hit = cb[0] in t3
+                    elif bt == "umaren":
+                        hit = set(cb) == t2
+                    elif bt == "wide":
+                        hit = set(cb).issubset(t3)
+                    elif bt == "trio":
+                        hit = set(cb) == t3
+                    if hit:
+                        hit_any = True
+                        if od is not None:
+                            ret += st * float(od)
+                if hit_any:
+                    hit_p += pijk
+                if all_real and ret >= tot:
+                    prof_p += pijk
+                if all_real:
+                    exp_ret += pijk * ret
+
+    gap_sum = 0.0
+    for b in bets:
+        bt, cb, st = b["type"], b["nums"], b["stake"]
+        if bt == "win":
+            pr, prq = p[cb[0] - 1], pq[cb[0] - 1]
+        elif bt == "place":
+            pr, prq = top3[cb[0] - 1], t3q[cb[0] - 1]
+        elif bt == "umaren":
+            pk = tuple(sorted(x - 1 for x in cb))
+            pr, prq = uma[pk], umaq[pk]
+        elif bt == "wide":
+            pk = tuple(sorted(x - 1 for x in cb))
+            pr, prq = wide[pk], wideq[pk]
+        else:
+            tk = tuple(sorted(x - 1 for x in cb))
+            pr, prq = trio[tk], trioq[tk]
+        gap_sum += st * (pr / prq if prq > 0 else 1.0)
+
+    return {
+        "totStake": tot,
+        "allReal": all_real,
+        "hitProb": round(hit_p, 4),
+        "profitProb": round(prof_p, 4) if all_real else None,
+        "expRet": round(exp_ret, 1) if all_real else None,
+        "roi": round(exp_ret / tot, 4) if (all_real and tot > 0) else None,
+        "avgGap": round(gap_sum / tot, 3) if tot > 0 else 1.0,
+    }
+
+
+def auto_portfolio(mode_raw: tuple, q_raw: tuple, known_odds: dict, win_odds: list[float]) -> list[dict]:
+    """input.json に portfolios が省略された場合の固定ルール自動生成（5,000円・5点）"""
+    p, top3, uma, wide, trio = mode_raw
+    pq, t3q, umaq, wideq, trioq = q_raw
+    n = len(p)
+    top_idxs = sorted(range(n), key=lambda i: p[i], reverse=True)[:8]
+
+    win_cands = []
+    for i in top_idxs:
+        gap = p[i] / pq[i] if pq[i] > 0 else 1.0
+        if p[i] >= 0.06:
+            win_cands.append((gap * 1.2 + p[i] * 1.5, i + 1, win_odds[i], gap))
+    win_cands.sort(reverse=True)
+
+    wide_cands = []
+    for idx_a in range(len(top_idxs)):
+        for idx_b in range(idx_a + 1, len(top_idxs)):
+            i, j = sorted((top_idxs[idx_a], top_idxs[idx_b]))
+            pr, prq = wide[(i, j)], wideq[(i, j)]
+            gap = pr / prq if prq > 0 else 1.0
+            key = f"{i+1}-{j+1}"
+            od = known_odds.get("wide", {}).get(key)
+            if pr >= 0.02:
+                wide_cands.append((gap + (0.15 if od is not None else 0.0), [i + 1, j + 1], od, gap))
+    wide_cands.sort(reverse=True)
+
+    trio_pool = top_idxs[:6]
+    trio_cands = []
+    for a in range(len(trio_pool)):
+        for b in range(a + 1, len(trio_pool)):
+            for c in range(b + 1, len(trio_pool)):
+                i, j, k = sorted((trio_pool[a], trio_pool[b], trio_pool[c]))
+                pr, prq = trio[(i, j, k)], trioq[(i, j, k)]
+                gap = pr / prq if prq > 0 else 1.0
+                key = f"{i+1}-{j+1}-{k+1}"
+                od = known_odds.get("trio", {}).get(key)
+                if pr >= 0.003:
+                    trio_cands.append((gap + (0.2 if od is not None else 0.0), [i + 1, j + 1, k + 1], od, gap))
+    trio_cands.sort(reverse=True)
+
+    bets = []
+    for (role, cls, st), cand in zip([("本線①", "role-main", 1500), ("本線②", "role-main", 1200)], win_cands[:2]):
+        bets.append({"role": role, "roleCls": cls, "type": "win", "nums": [cand[1]], "stake": st, "odds": cand[2],
+                     "note": f"固定ルール選定（市場比 ×{cand[3]:.2f}）。"})
+    for (role, st), cand in zip([("妙味①", 1000), ("妙味②", 800)], wide_cands[:2]):
+        bets.append({"role": role, "roleCls": "role-val", "type": "wide", "nums": cand[1], "stake": st, "odds": cand[2],
+                     "note": f"固定ルール選定（市場比 ×{cand[3]:.2f}）。"})
+    if trio_cands:
+        cand = trio_cands[0]
+        bets.append({"role": "一発枠", "roleCls": "role-bom", "type": "trio", "nums": cand[1], "stake": 500, "odds": cand[2],
+                     "note": f"固定ルール選定（市場比 ×{cand[3]:.2f}）。"})
+    return bets
+
+
+def build_race(input_path: Path) -> Path:
+    with open(input_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    validate_input(data, input_path)
+
+    meta = data["meta"]
+    horses_in = sorted(data["horses"], key=lambda x: x["num"])
+    k = float(meta.get("k", 0.3))
+    cap_list = meta.get("cap", [0.5, 1.5])
+    cap = (float(cap_list[0]), float(cap_list[1]))
+    wA_std = float(meta.get("wA_std", 0.6))
+    wB_std = float(meta.get("wB_std", 0.4))
+
+    odds_win = [float(h["odds"]) for h in horses_in]
+    p_lo = [h.get("pLo") for h in horses_in]
+    p_hi = [h.get("pHi") for h in horses_in]
+    sA_raw = [float(h["sA"]) for h in horses_in]
+    sB_raw = [float(h["sB"]) for h in horses_in]
+    sA = [x / sum(sA_raw) for x in sA_raw]
+    sB = [x / sum(sB_raw) for x in sB_raw]
+
+    inv_sum = sum(1.0 / o for o in odds_win)
+    q = [(1.0 / o) / inv_sum for o in odds_win]
+
+    b_q = benter_precompute(q)
+    mode_weights = {"A": (1.0, 0.0), "std": (wA_std, wB_std), "B": (0.0, 1.0)}
+    b_modes = {}
+    for mk, (wa, wb) in mode_weights.items():
+        adj = calc_adjusted(q, sA, sB, wa, wb, k, cap)
+        b_modes[mk] = benter_precompute(adj)
+
+    auto_place_sigs = compute_place_signal(p_lo, p_hi, b_q["_raw"][1])
+
+    horses_out = []
+    for idx, h in enumerate(horses_in):
+        ped = h["pedigree"]
+        ped_note = ped.get("note", "取得不可")
+        ped_missing = ped_note in ("", None, "取得不可")
+        js = h["jockeyStats"]
+        sat_raw = js.get("satRecord", "取得不可")
+        is_other = "騎乗なし" in sat_raw or "他場騎乗" in sat_raw
+        sat_wins = 0
+        wm = re.match(r"^(\d+)-", sat_raw)
+        if wm:
+            sat_wins = int(wm.group(1))
+        sat_disp = sat_raw if not is_other else (sat_raw if "他場" in sat_raw else re.sub(r"0-0-0-0（騎乗なし・?(.*?)）", r"他場騎乗（\1）", sat_raw))
+
+        horses_out.append({
+            "waku": h["waku"],
+            "num": h["num"],
+            "name": h["name"],
+            "shortName": h.get("shortName", h["name"][:3]),
+            "jockey": h["jockey"],
+            "jockeyChange": bool(h.get("jockeyChange", False)),
+            "mark": h.get("mark", ""),
+            "odds": float(h["odds"]),
+            "pLo": float(h["pLo"]) if h.get("pLo") is not None else 0.0,
+            "pHi": float(h["pHi"]) if h.get("pHi") is not None else 0.0,
+            "placeSig": h.get("placeSig") or auto_place_sigs[idx],
+            "sA": round(sA[idx], 4),
+            "sB": round(sB[idx], 4),
+            "style": h.get("style", "先行"),
+            "lapTag": h.get("lapTag", ""),
+            "train": h.get("train", "取得不可"),
+            "wt": h.get("wt", "対象外"),
+            "short": h.get("short", ""),
+            "weak": h.get("weak", ""),
+            "pedigree": {
+                "sire": ped.get("sire", "取得不可"),
+                "bms": ped.get("bms", "取得不可"),
+                "dam": ped.get("dam", "取得不可"),
+                "note": "データ少（産駒母数不足）" if ped_missing else ped_note,
+                "missing": ped_missing,
+            },
+            "jockeyStats": {
+                "period": js.get("period", "取得不可"),
+                "starts": int(js.get("starts") or 0),
+                "winRate": float(js.get("winRate") or 0.0),
+                "top3Rate": float(js.get("top3Rate") or 0.0),
+                "lowSample": int(js.get("starts") or 0) < 30,
+                "satRecord": sat_disp,
+                "isOtherVenue": is_other,
+                "satHot": (not is_other) and sat_wins >= 2,
+            },
+            "runs": h.get("runs", []),
+        })
+
+    known_odds = data.get("knownOdds", {"wide": {}, "umaren": {}, "trio": {}})
+    portfolios_in = data.get("portfolios", {})
+    portfolios_out = {}
+    for mk in ("std", "A", "B"):
+        bets = portfolios_in.get(mk)
+        if not bets:
+            bets = auto_portfolio(b_modes[mk]["_raw"], b_q["_raw"], known_odds, odds_win)
+        portfolios_out[mk] = {
+            "bets": bets,
+            "stats": exact_portfolio_stats(b_modes[mk]["_raw"], b_q["_raw"], bets),
+        }
+
+    sim_in = data["sim"]
+    dist_max = int(meta["distance"])
+    sim_keys = sim_in.get("keys") or [
+        0, round(dist_max * 0.25), round(dist_max * 0.50), round(dist_max * 0.75), round(dist_max * 0.89), dist_max
+    ]
+    stages = sim_in.get("stages") or [
+        {"label": "スタート", "dist": 0},
+        {"label": "向正面", "dist": round(dist_max * 0.33)},
+        {"label": "3〜4角", "dist": round(dist_max * 0.63)},
+        {"label": "直線", "dist": round(dist_max * 0.86)},
+        {"label": "ゴール", "dist": dist_max},
+    ]
+
+    race_data = {
+        "version": data.get("version", "v3.2"),
+        "meta": meta,
+        "modes": data["modes"],
+        "horses": horses_out,
+        "probs": {
+            "q": {kk: vv for kk, vv in b_q.items() if not kk.startswith("_")},
+            "A": {kk: vv for kk, vv in b_modes["A"].items() if not kk.startswith("_")},
+            "std": {kk: vv for kk, vv in b_modes["std"].items() if not kk.startswith("_")},
+            "B": {kk: vv for kk, vv in b_modes["B"].items() if not kk.startswith("_")},
+        },
+        "knownOdds": known_odds,
+        "portfolios": portfolios_out,
+        "spotlights": data["spotlights"],
+        "sim": {
+            "keys": sim_keys,
+            "stages": stages,
+            "focusNums": sim_in["focusNums"],
+            "starNums": sim_in["starNums"],
+            "traj": {
+                "A": generate_trajectories(horses_in, "simA"),
+                "B": generate_trajectories(horses_in, "simB"),
+            },
+            "commentary": sim_in["commentary"],
+        },
+    }
+
+    with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
+        tpl = f.read()
+
+    page_title = f"{meta['raceName']} 予想新聞＆馬券診断（{race_data['version']}）"
+    payload = json.dumps(race_data, ensure_ascii=False, separators=(",", ":"))
+    out_html = tpl.replace("__PAGE_TITLE__", html.escape(page_title)).replace("__RACE_DATA_JSON__", payload)
+
+    year = input_path.parent.parent.name
+    slug = input_path.parent.name
+    out_dir = RACES_DIR / year
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{slug}.html"
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(out_html)
+
+    print(f"[OK] Built {out_path.relative_to(ROOT)} ({len(out_html):,} bytes)")
+    return out_path
+
+
+def build_index() -> None:
+    entries = []
+    for input_path in sorted(DATA_DIR.glob("*/*/input.json"), reverse=True):
+        year = input_path.parent.parent.name
+        slug = input_path.parent.name
+        href = f"races/{year}/{slug}.html"
+        with open(input_path, "r", encoding="utf-8") as f:
+            inp = json.load(f)
+        meta = inp["meta"]
+        res_path = input_path.parent / "result.json"
+        res = None
+        if res_path.exists():
+            with open(res_path, "r", encoding="utf-8") as f:
+                res = json.load(f)
+        entries.append({
+            "year": year,
+            "slug": slug,
+            "href": href,
+            "date": meta.get("date", slug[:10].replace("-", "/")),
+            "raceName": meta["raceName"],
+            "courseDesc": meta.get("courseDesc", ""),
+            "grade": meta.get("grade", "GⅠ"),
+            "res": res,
+        })
+
+    off = [e["res"] for e in entries if e["res"] and e["res"].get("officialCounted")]
+    tot_stake = sum(r.get("stake", 0) for r in off)
+    tot_pay = sum(r.get("payout", 0) for r in off)
+    roi = (tot_pay / tot_stake * 100) if tot_stake > 0 else None
+    ratios = [r["winnerRatio"] for r in off if r.get("winnerRatio") is not None]
+    avg_ratio = (sum(ratios) / len(ratios)) if ratios else None
+
+    latest = entries[0] if entries else None
+    latest_html = ""
+    if latest:
+        badge_txt = "公開中・結果確定" if (latest["res"] and latest["res"].get("status") == "finished") else "最新予想・公開中"
+        latest_html = (
+            f'<a href="{html.escape(latest["href"])}" class="latest-card">'
+            f'<div class="latest-meta">'
+            f'<span class="pill-light">{html.escape(latest["grade"])}</span>'
+            f'<span class="pill-light">{html.escape(badge_txt)}</span>'
+            f'<span style="opacity:.9;font-size:11.5px;font-weight:700;">{html.escape(latest["date"])}</span>'
+            f'</div>'
+            f'<h2>{html.escape(latest["raceName"])}</h2>'
+            f'<p>{html.escape(latest["courseDesc"])} — 展開アニメ・競馬新聞・馬券診断を開く</p>'
+            f'<span class="cta">🗞️ 予想新聞を開く →</span>'
+            f'</a>'
+        )
+
+    years = sorted({e["year"] for e in entries}, reverse=True)
+    archive_sections = []
+    for yr in years:
+        cards = []
+        for e in [x for x in entries if x["year"] == yr]:
+            r = e["res"]
+            if r:
+                net = r.get("payout", 0) - r.get("stake", 0)
+                status_tag = f'<span class="tag-done">{html.escape(r.get("trackRule", "確定"))}</span>'
+                res_block = (
+                    f'<div class="res-line"><span>結果：<strong>{html.escape(r.get("finishTop3",""))}</strong>（{html.escape(r.get("popularity",""))}）</span></div>'
+                    f'<div class="res-line"><span>展開判定：{html.escape(r.get("paceJudgement","—"))}</span></div>'
+                    f'<div class="res-line tabular"><span>投資 {r.get("stake",0):,}円 → 払戻 {r.get("payout",0):,}円（<strong>{net:+,}円</strong>）｜勝馬AI/市場比 <strong>{r.get("winnerRatio","—")}</strong></span></div>'
+                )
+            else:
+                status_tag = '<span class="tag-live">発走前</span>'
+                res_block = '<div class="res-line" style="color:#0F766E;font-weight:700;">予想・展開シミュレーション・診断フォーム公開中</div>'
+
+            cards.append(
+                f'<a href="{html.escape(e["href"])}" class="race-item">'
+                f'<div class="ri-top"><div>'
+                f'<div class="ri-date tabular">{html.escape(e["date"])} ／ {html.escape(e["grade"])}</div>'
+                f'<div class="ri-name">{html.escape(e["raceName"])}</div>'
+                f'<div class="ri-course">{html.escape(e["courseDesc"])}</div>'
+                f'</div>{status_tag}</div>{res_block}</a>'
+            )
+        archive_sections.append(f'<h3 class="yr-head">{yr}年（{len(cards)}レース）</h3><div class="race-list">{"".join(cards)}</div>')
+
+    kpi_roi = f"{roi:.1f}%" if roi is not None else "集計待ち"
+    kpi_ratio = f"×{avg_ratio:.2f}" if avg_ratio is not None else "集計待ち"
+    kpi_net = f"{tot_pay - tot_stake:+,}円" if off else "±0円"
+
+    index_html = (
+        "<!DOCTYPE html>\n"
+        '<html lang="ja">\n<head>\n'
+        '  <meta charset="UTF-8" />\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />\n'
+        "  <title>GⅠ予想新聞 アーカイブ</title>\n"
+        '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
+        '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        '  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;800;900&display=swap" rel="stylesheet">\n'
+        "  <style>\n"
+        "    :root{--bg:#F3F6F9;--card:#FFFFFF;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;--turf:#0F766E;--turf-dark:#115E59;}\n"
+        "    *{box-sizing:border-box;}\n"
+        '    body{margin:0;font-family:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:0 12px 40px;font-size:14px;}\n'
+        "    .wrap{max-width:720px;margin:0 auto;}.tabular{font-variant-numeric:tabular-nums;}\n"
+        "    header{padding:18px 2px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}\n"
+        "    .brand{display:flex;align-items:center;gap:9px;}\n"
+        "    .badge{background:var(--turf);color:#fff;font-weight:900;font-size:12px;padding:5px 8px;border-radius:8px;}\n"
+        "    h1{margin:0;font-size:17px;font-weight:900;}.sub{font-size:11px;color:var(--muted);}\n"
+        "    .latest-card{display:block;text-decoration:none;color:#fff;border-radius:20px;padding:18px 16px;background:linear-gradient(145deg,#0F766E 0%,#115E59 60%,#0D4A46 100%);box-shadow:0 8px 24px rgba(15,118,110,0.22);margin-top:4px;}\n"
+        "    .latest-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;}\n"
+        "    .pill-light{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;}\n"
+        "    .latest-card h2{margin:0 0 6px;font-size:21px;font-weight:900;}.latest-card p{margin:0 0 12px;font-size:12.5px;opacity:0.92;}\n"
+        "    .cta{display:inline-block;background:#fff;color:var(--turf-dark);font-weight:900;font-size:12.5px;padding:8px 14px;border-radius:10px;}\n"
+        "    .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}\n"
+        "    .kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 8px;text-align:center;}\n"
+        "    .kpi-lb{font-size:10.5px;color:var(--muted);font-weight:700;}.kpi-val{font-size:17px;font-weight:900;margin-top:2px;}\n"
+        "    .yr-head{margin:20px 2px 8px;font-size:14.5px;font-weight:900;}\n"
+        "    .race-list{display:flex;flex-direction:column;gap:9px;}\n"
+        "    .race-item{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px;box-shadow:0 2px 8px rgba(15,23,42,0.04);}\n"
+        "    .ri-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}\n"
+        "    .ri-date{font-size:11px;color:var(--muted);font-weight:700;}.ri-name{font-size:16px;font-weight:900;}.ri-course{font-size:11.5px;color:var(--muted);}\n"
+        "    .tag-done{font-size:10px;font-weight:800;color:#475569;background:#F1F5F9;border:1px solid #CBD5E1;padding:3px 7px;border-radius:999px;white-space:nowrap;}\n"
+        "    .tag-live{font-size:10px;font-weight:800;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;padding:3px 7px;border-radius:999px;white-space:nowrap;}\n"
+        "    .res-line{font-size:11.5px;color:#334155;padding-top:4px;border-top:1px dashed #E2E8F0;margin-top:4px;}\n"
+        "    footer{text-align:center;font-size:11px;color:var(--muted);margin-top:26px;}\n"
+        "  </style>\n</head>\n<body>\n"
+        '  <div class="wrap">\n'
+        '    <header><div class="brand"><span class="badge">GⅠ</span><div><h1>GⅠ予想新聞アーカイブ</h1><div class="sub">スマホ対応・展開シミュ＆馬券診断ポータル</div></div></div></header>\n'
+        f"    {latest_html}\n"
+        '    <div class="kpi-grid tabular">\n'
+        f'      <div class="kpi"><div class="kpi-lb">v3.2 公式戦数</div><div class="kpi-val">{len(off)}戦</div></div>\n'
+        f'      <div class="kpi"><div class="kpi-lb">収支 / 回収率</div><div class="kpi-val">{kpi_roi}</div><div style="font-size:10px;color:var(--muted);font-weight:700;">{kpi_net}</div></div>\n'
+        f'      <div class="kpi"><div class="kpi-lb">勝馬AI/市場比平均</div><div class="kpi-val">{kpi_ratio}</div></div>\n'
+        "    </div>\n"
+        f'    {"".join(archive_sections)}\n'
+        "    <footer>※仮想5,000円・厳選5点（AI標準モード）のシミュレーション記録です。<br>旧ルール期（v2.2以前）のレースは参考表示として集計外にしています。</footer>\n"
+        "  </div>\n</body>\n</html>\n"
+    )
+    with open(INDEX_PATH, "w", encoding="utf-8") as f:
+        f.write(index_html)
+    print(f"[OK] Updated index.html ({len(entries)} races, {len(off)} official v3.2)")
+
+
+def main() -> None:
+    if len(sys.argv) > 1:
+        for arg in sys.argv[1:]:
+            p = Path(arg)
+            if not p.is_absolute():
+                p = ROOT / p
+            build_race(p)
+    else:
+        targets = sorted(DATA_DIR.glob("*/*/input.json"))
+        if not targets:
+            print("No input.json found under data/YYYY/slug/input.json")
+            sys.exit(1)
+        for p in targets:
+            build_race(p)
+    build_index()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-20",
+  "raceName": "第78回 朝日杯FS",
+  "grade": "GⅠ",
+  "venue": "阪神 芝1600m・稍重",
+  "status": "finished",
+  "trackRule": "v3.2前（旧v2.2実戦：参考）",
+  "officialCounted": false,
+  "finishTop3": "⑬シェフザーデ - ⑱ディープリメンバー - ⑨カレンハウ",
+  "popularity": "2 - 13 - 7人気",
+  "trioPayout": "48,090円",
+  "paceActual": "前半800m 46.2秒 − 後半800m 47.5秒（勝ち時計 1:33.7）",
+  "paceJudgement": "型A（前傾消耗差し）的中（46.2秒 < 47.0秒）",
+  "winnerNum": 13,
+  "winnerName": "シェフザーデ",
+  "winnerRatio": 1.15,
+  "stake": 200,
+  "payout": 0,
+  "note": "v2.2実戦では当日オッズ再計算で2点除外→採用2点200円(-200円)。v3.2テンプレの基準サンプルとして収録。"
+}
