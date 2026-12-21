@@ -9,7 +9,7 @@
 keiba-g1-news/
 ├── index.html                  # 自動生成：最新レース案内＋過去GⅠアーカイブ＋成績表
 ├── HANDOFF.md                  # 別チャット（Gemini/Claude）へ引っ越す時の引き継ぎ正本
-├── docs/prompt_v3_dr.md        # 本番用 Deep Research プロンプト v3.0
+├── docs/prompts/               # レース別 Deep Research プロンプト（丸ごとコピーで使う）
 ├── template/race_v3_2.html     # 固定HTMLテンプレート（普段は編集しない）
 ├── scripts/build.py            # Python標準ライブラリのみで動くビルドスクリプト
 ├── data/YYYY/YYYY-MM-DD_slug/  # 1レース1フォルダ（input.json / report.md / result.json）
@@ -25,21 +25,13 @@ keiba-g1-news/
 
 ## 毎週末のルーティン（3ステップ）
 
-### 土曜日（予想公開）
-1. `docs/prompt_v3_dr.md` の末尾に確定出馬表＋単複オッズを貼って Deep Research を実行。
-2. 返ってきたJSONをAI（Gemini/Claude）で検証し、`data/2026/2026-12-26_hopeful-stakes/input.json` に保存（`YYYY-MM-DD_英語スラッグ` 形式）。
-3. Macのターミナルで以下を実行：
-   ```bash
-   python3 scripts/build.py
-   git add .
-   git commit -m "Add 2026-12-26 Hopeful Stakes"
-   git push
-   ```
-   → 1〜2分でGitHub Pagesが更新されます。
+### 予想公開（土曜レースは金曜、日曜レースは土曜）
+1. `docs/prompts/` のレース別ファイルを丸ごとコピーして Deep Research を実行（オッズは貼らない）。
+2. 前日発売の単勝・複勝オッズ画面（JRA または Yahoo!スポーツ競馬）をコピー。
+3. AIチャット（Claude）に、DRの結果とオッズのコピペを貼って「公開まで進めて」と頼む。→ `input.json` 作成・ビルド・GitHub反映までAI側で行う。
 
-### 日曜日（結果・振り返り）
-1. 同じフォルダに `result.json` を追加（`officialCounted: true`）。
-2. 上と同じ3行（`python3 scripts/build.py` → `git add/commit/push`）を実行すると、トップのアーカイブ＆回収率・勝馬AI/市場比が自動更新されます。
+### レース後（結果・振り返り）
+AIチャットに「［レース名］の結果を入れて」と頼む。→ 確定結果・ラップ・払戻を調べて `result.json`（`officialCounted: true`）を作り、GitHubに反映。トップのアーカイブ＆回収率・勝馬AI/市場比が自動更新されます。
 
 ## GitHub Actions 自動ビルド（任意）
 `.github/workflows/build.yml` を同梱しています。GitHub Web画面から `input.json` や `result.json` を直接アップロード／編集してコミットしても、GitHub側が自動で `build.py` を走らせてHTMLと `index.html` を更新します（Macを開けない外出先からも更新可能）。
