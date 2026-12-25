@@ -1252,13 +1252,13 @@
 
         const runsHtml = h.runs.map((r, idx) => {
           const fc = r.finish === 1 ? 'fin-1' : (r.finish === 2 ? 'fin-2' : (r.finish === 3 ? 'fin-3' : 'fin-o'));
-          const diffTxt = r.diff === 0 ? '±0.0' : (r.diff > 0 ? `+${r.diff.toFixed(1)}` : r.diff.toFixed(1));
+          const diffTxt = (typeof r.diff !== 'number') ? '—' : (r.diff === 0 ? '±0.0' : (r.diff > 0 ? `+${r.diff.toFixed(1)}` : r.diff.toFixed(1)));
           return `
             <div class="run-row tabular">
               <span class="fin-badge ${fc}">${r.finish}着</span>
               <div class="run-main">
                 <div class="run-race">${idx+1}走前：${r.race}</div>
-                <div class="run-meta">${r.track}（${r.going}）｜通過 ${r.passing}｜上り ${r.last3f.toFixed(1)}｜着差 ${diffTxt}</div>
+                <div class="run-meta">${r.track}（${r.going}）｜通過 ${r.passing}${typeof r.last3f === 'number' ? `｜上り ${r.last3f.toFixed(1)}` : ''}｜着差 ${diffTxt}</div>
               </div>
             </div>`;
         }).join('');
@@ -1447,7 +1447,7 @@
     // =========================================================
     // Ticket Checker (NO FAKE ODDS -> Break-Even Odds + User Input)
     // =========================================================
-    let chkState = { type: 'win', selected: [13], customOdds: '' };
+    let chkState = { type: 'win', selected: [(RACE_DATA.horses.find(h => h.mark === '◎') || RACE_DATA.horses[0]).num], customOdds: '' };
 
     function renderChkPad() {
       document.getElementById('chkPad').innerHTML = RACE_DATA.horses.map(h => {
