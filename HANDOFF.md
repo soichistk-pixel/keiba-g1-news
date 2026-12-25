@@ -49,6 +49,8 @@
 4. GitHubのWeb画面で Add file → Create new file、名前欄に `data/2026/<slug>/input.json` と入力して貼り付け、Commit。
 5. GitHub Actions が自動でビルド（1〜2分、Actionsタブが緑ならOK）。ページは `https://soichistk-pixel.github.io/keiba-g1-news/races/2026/<slug>.html`。
 - `modes`（見出し部品）は `build.py` が自動生成する。Geminiは `modesText`（title/lead）だけ書く。数字を書かせないため。
+6. レース後：新しいGeminiチャットに `docs/prompts/gemini_result.md` を貼り、JRAの「レース結果」「払戻金」のスクショを付けて送信 → result.json を `data/2026/<slug>/result.json` として同じ手順でCommit。
+- 精算は自動（2026-12-25追加）：result.json に `finishOrder`（1〜3着の馬番）と `payouts`（100円あたり払戻：win／wide／trio）があれば、`build.py` が input.json の AI標準5点（固定ルール）から投資・払戻・本命の着順・勝ち馬のAI/市場比を計算してトップの成績に反映する。result.json に手書きした値があればそちらが優先。
 
 ## 6. 新規チャットでの依頼テンプレート（そのまま貼る）
 - **予想の公開：** 「`HANDOFF.md` を前提に、［レース名］のDR結果（レポート＋判断JSON）と前日オッズ（単勝・複勝のコピペ）を貼ります。オッズをはめ込んで `input.json` を作成・検証し、AI標準5点は固定ルールで自動選定、見出し・解説文だけ書いて、ビルドしてGitHubに反映してください。」

@@ -532,6 +532,69 @@ def build_race(input_path: Path) -> Path:
     return out_path
 
 
+CIRCLED = "⓪①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱"
+
+
+def settle_result(inp: dict, res: dict) -> dict:
+    """result.json に finishOrder（1〜3着の馬番）と payouts（100円あたり払戻）があれば、
+    input.json の AI標準5点（固定ルール）で投資・払戻・勝ち馬のAI/市場比を自動計算して補う。
+    result.json 側に手で書いた値があればそちらを優先する。"""
+    order = res.get("finishOrder")
+    if not order or len(order) < 3:
+        return res
+    out = dict(res)
+    meta = inp["meta"]
+    hs = sorted(inp["horses"], key=lambda x: x["num"])
+    by_num = {h["num"]: h for h in hs}
+    odds = [float(h["odds"]) for h in hs]
+    inv = sum(1.0 / o for o in odds)
+    q = [(1.0 / o) / inv for o in odds]
+    sA_raw = [float(h["sA"]) for h in hs]; sB_raw = [float(h["sB"]) for h in hs]
+    sA = [x / sum(sA_raw) for x in sA_raw]; sB = [x / sum(sB_raw) for x in sB_raw]
+    cap_l = meta.get("cap", [0.5, 1.5])
+    adj = calc_adjusted(q, sA, sB, float(meta.get("wA_std", 0.6)), float(meta.get("wB_std", 0.4)),
+                        float(meta.get("k", 0.3)), (float(cap_l[0]), float(cap_l[1])))
+    bets = (inp.get("portfolios") or {}).get("std") or auto_portfolio(
+        benter_precompute(adj)["_raw"], benter_precompute(q)["_raw"], inp.get("knownOdds", {}), odds)
+    pay = res.get("payouts", {})
+    top3 = set(order[:3])
+
+    def lookup(kind, nums):
+        tbl = pay.get(kind, {})
+        key = "-".join(str(x) for x in sorted(nums))
+        v = tbl.get(key, tbl.get(str(nums[0])) if len(nums) == 1 else None)
+        return float(v) if v is not None else None
+
+    stake = 0; payout = 0; hits = []
+    for b in bets:
+        st = int(b["stake"]); stake += st; nums = list(b["nums"])
+        hit = (b["type"] == "win" and nums[0] == order[0]) or \
+              (b["type"] == "wide" and set(nums) <= top3) or \
+              (b["type"] == "trio" and set(nums) == top3)
+        if hit:
+            per100 = lookup(b["type"], nums)
+            if per100 is not None:
+                payout += int(round(st / 100 * per100)); hits.append(f'{ {"win":"単勝","wide":"ワイド","trio":"3連複"}[b["type"]] }{"-".join(str(x) for x in nums)}')
+    w = order[0]
+    out.setdefault("stake", stake)
+    out.setdefault("payout", payout)
+    out.setdefault("winnerNum", w)
+    out.setdefault("winnerName", by_num[w]["name"] if w in by_num else "")
+    if w in by_num:
+        i = hs.index(by_num[w])
+        out.setdefault("winnerRatio", round(adj[i] / q[i], 2))
+    out.setdefault("finishTop3", " - ".join(f'{CIRCLED[n] if n < len(CIRCLED) else n}{by_num[n]["name"] if n in by_num else ""}' for n in order[:3]))
+    honmei = next((h for h in hs if h.get("mark") == "◎"), None)
+    if honmei and "honmei" not in out:
+        fin = res.get("honmeiFinish")
+        pos = (order.index(honmei["num"]) + 1) if honmei["num"] in order else None
+        txt = f'{CIRCLED[honmei["num"]]}{honmei["name"]}'
+        out["honmei"] = txt + (f"（{pos}着）" if pos else (f"（{fin}）" if fin else "（着外）"))
+    if hits and "note" not in out:
+        out["note"] = "的中：" + "、".join(hits)
+    return out
+
+
 def build_index() -> None:
     entries = []
     # input.json があるレース（予想HTMLあり）に加え、result.json だけの参考レース
@@ -553,8 +616,11 @@ def build_index() -> None:
                 res = json.load(f)
         if input_path.exists():
             with open(input_path, "r", encoding="utf-8") as f:
-                meta = json.load(f)["meta"]
+                inp_full = json.load(f)
+            meta = inp_full["meta"]
             href = f"races/{year}/{slug}.html"
+            if res:
+                res = settle_result(inp_full, res)
         else:
             meta = {
                 "date": (res or {}).get("date", slug[:10]).replace("-", "/"),
