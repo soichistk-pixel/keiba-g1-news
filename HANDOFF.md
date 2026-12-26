@@ -42,7 +42,12 @@
 - テンプレの任意項目（2026-12-21追加・省略時は従来表示）：`meta.oddsLabel`（オッズの見出し。既定「前日」）、`meta.sameDayLabel` / `meta.sameDayShort`（騎手の当日成績欄。既定「前日(土)」「土曜」→土曜レースは「前週」）、`meta.zones`（コース上の強調区間を複数指定。障害の位置表示用。無ければ従来の `hillZone`）
 - 運用注意：Publicリポジトリ（GitHub Pages無料利用）のため、個人情報・認証情報・非公開スプレッドシートURLはコミットしない。
 
-## 5. Geminiだけで回す場合（Claudeを使わないルート）
+## 4.5 現在の役割分担（2026-12-26決定）
+- **Gemini**：Deep Research（`docs/prompts/<レース>.md`）だけ。
+- **Claude**：DRの判断JSON＋オッズのスクショ → input.json作成・検証・Commit。レース後の結果スクショ → result.json・Commit。Claudeの使用量を抑えるため、渡すのはDRの判断JSON（レポート本文は不要）とスクショだけ。
+- 下の「Geminiだけで回す場合」は予備ルートとして残す。
+
+## 5. Geminiだけで回す場合（予備ルート）
 1. `docs/prompts/<レース>.md` を丸ごとコピーして Deep Research を実行（オッズ不要）。
 2. 単勝・複勝オッズのスクリーンショットを撮る（取得時刻が写るように）。土曜レースはリヤド金曜20時以降が目安。
 3. 新しいGeminiチャットに `docs/prompts/gemini_assemble.md` を貼り、DR結果とスクショを付けて送信 → input.json が出る。
