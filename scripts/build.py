@@ -337,38 +337,43 @@ def default_modes(meta: dict, b_modes: dict, n: int, texts: dict) -> dict:
     def tx(mk, key, default):
         return (texts.get(mk) or {}).get(key) or default
 
+    # meta.provisional（文字列）があるときは「暫定版」と明記する。完全版ではこの項目を消す。
+    prov = meta.get("provisional")
+    prov_chip = ["📝 暫定版"] if prov else []
+    prov_banner = f"📝 <strong>暫定版：</strong>{html.escape(str(prov))}。<br>" if prov else ""
+
     return {
         "std": {
             "btnTitle": "⚖️ AI標準バランス", "btnSub": f"A {wa}% : B {wb}%",
             "badge": f"⚖️ AI標準 ({wa}:{wb})", "badgeCls": "mb-std", "heroCls": "",
-            "chips": [f"⚖️ AI標準 (A{wa}:B{wb} / k={meta.get('k', 0.3)})", f"🏟️ {meta.get('courseDesc', '')}", "💰 予算 5,000円"],
+            "chips": prov_chip + [f"⚖️ AI標準 (A{wa}:B{wb} / k={meta.get('k', 0.3)})", f"🏟️ {meta.get('courseDesc', '')}", "💰 予算 5,000円"],
             "title": tx("std", "title", f"{meta.get('raceName', '')}<br>AI標準の見立て"),
             "lead": tx("std", "lead", ""),
             "pickCaption": "AI標準の上位4頭（タップで新聞詳細へ）", "heroNums": top4("std"),
             "lapNote": f"⚖️ <strong>AI標準（A {wa}% : B {wb}%）適用中：</strong>型A（{html.escape(la)}）と型B（{html.escape(lb)}）を {wa}:{wb} で混ぜた見立てです。上のスイッチで「もし型Aなら／型Bなら」に切り替えられます。",
-            "portBanner": f"⚖️ <strong>【公式検証対象】AI標準モードの5,000円・5点：</strong>固定ルールで自動選定（{html.escape(odds_txt)}で計算）。",
+            "portBanner": prov_banner + f"⚖️ <strong>【公式検証対象】AI標準モードの5,000円・5点：</strong>固定ルールで自動選定（{html.escape(odds_txt)}で計算）。",
             "portBannerStyle": "background:#F0FDFA;color:#115E59;border:1px solid #99F6E4;",
         },
         "A": {
             "btnTitle": f"🔥 型A：{la[:8]}", "btnSub": "条件付き 100:0",
             "badge": f"🔥 型A：{la} (100:0)", "badgeCls": "mb-A", "heroCls": "theme-A",
-            "chips": [f"🔥 もし型A（{la}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
+            "chips": prov_chip + [f"🔥 もし型A（{la}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
             "title": tx("A", "title", f"もし型A（{la}）になったら？"),
             "lead": tx("A", "lead", ""),
             "pickCaption": "型Aで浮上する上位4頭（タップで新聞詳細へ）", "heroNums": top4("A"),
             "lapNote": f"🔥 <strong>型A（{html.escape(la)}・100:0）を適用中：</strong>この展開になった場合だけを想定した条件付きの見立てです。",
-            "portBanner": "🔥 <strong>【シミュレーション用】型Aの5,000円・5点：</strong>固定ルールで自動選定。",
+            "portBanner": prov_banner + "🔥 <strong>【シミュレーション用】型Aの5,000円・5点：</strong>固定ルールで自動選定。",
             "portBannerStyle": "background:#FFFBEB;color:#92400E;border:1px solid #FCD34D;",
         },
         "B": {
             "btnTitle": f"🐎 型B：{lb[:8]}", "btnSub": "条件付き 0:100",
             "badge": f"🐎 型B：{lb} (0:100)", "badgeCls": "mb-B", "heroCls": "theme-B",
-            "chips": [f"🐎 もし型B（{lb}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
+            "chips": prov_chip + [f"🐎 もし型B（{lb}）なら", "📏 答え合わせ基準は展開欄", "💰 予算 5,000円"],
             "title": tx("B", "title", f"もし型B（{lb}）になったら？"),
             "lead": tx("B", "lead", ""),
             "pickCaption": "型Bで浮上する上位4頭（タップで新聞詳細へ）", "heroNums": top4("B"),
             "lapNote": f"🐎 <strong>型B（{html.escape(lb)}・0:100）を適用中：</strong>この展開になった場合だけを想定した条件付きの見立てです。",
-            "portBanner": "🐎 <strong>【シミュレーション用】型Bの5,000円・5点：</strong>固定ルールで自動選定。",
+            "portBanner": prov_banner + "🐎 <strong>【シミュレーション用】型Bの5,000円・5点：</strong>固定ルールで自動選定。",
             "portBannerStyle": "background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD;",
         },
     }
@@ -516,7 +521,7 @@ def build_race(input_path: Path) -> Path:
     with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
         tpl = f.read()
 
-    page_title = f"{meta['raceName']} 予想新聞＆馬券診断（{race_data['version']}）"
+    page_title = ("【暫定版】" if meta.get("provisional") else "") + f"{meta['raceName']} 予想新聞＆馬券診断（{race_data['version']}）"
     payload = json.dumps(race_data, ensure_ascii=False, separators=(",", ":"))
     out_html = tpl.replace("__PAGE_TITLE__", html.escape(page_title)).replace("__RACE_DATA_JSON__", payload)
 
@@ -637,6 +642,7 @@ def build_index() -> None:
             "raceName": meta["raceName"],
             "courseDesc": meta.get("courseDesc", ""),
             "grade": meta.get("grade", "GⅠ"),
+            "provisional": bool(meta.get("provisional")),
             "res": res,
         })
 
@@ -656,7 +662,7 @@ def build_index() -> None:
         featured = [e for e in entries if e["href"]][:1]
     latest_cards = []
     for latest in featured:
-        badge_txt = "公開中・結果確定" if (latest["res"] and latest["res"].get("status") == "finished") else "最新予想・公開中"
+        badge_txt = "公開中・結果確定" if (latest["res"] and latest["res"].get("status") == "finished") else ("暫定版・公開中" if latest["provisional"] else "最新予想・公開中")
         latest_cards.append(
             f'<a href="{html.escape(latest["href"])}" class="latest-card">'
             f'<div class="latest-meta">'
