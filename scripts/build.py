@@ -759,7 +759,7 @@ def build_index() -> None:
         '    <header><div class="brand"><span class="badge">GⅠ</span><div><h1>GⅠ予想新聞アーカイブ</h1><div class="sub">スマホ対応・展開シミュ＆馬券診断ポータル</div></div></div></header>\n'
         f"    {latest_html}\n"
         '    <div class="kpi-grid tabular">\n'
-        f'      <div class="kpi"><div class="kpi-lb">v3.2 公式戦数</div><div class="kpi-val">{len(off)}戦</div></div>\n'
+        f'      <div class="kpi"><div class="kpi-lb">v3.3 公式戦数</div><div class="kpi-val">{len(off)}戦</div></div>\n'
         f'      <div class="kpi"><div class="kpi-lb">収支 / 回収率</div><div class="kpi-val">{kpi_roi}</div><div style="font-size:10px;color:var(--muted);font-weight:700;">{kpi_net}</div></div>\n'
         f'      <div class="kpi"><div class="kpi-lb">勝馬AI/市場比平均</div><div class="kpi-val">{kpi_ratio}</div></div>\n'
         "    </div>\n"
@@ -769,7 +769,7 @@ def build_index() -> None:
     )
     with open(INDEX_PATH, "w", encoding="utf-8") as f:
         f.write(index_html)
-    print(f"[OK] Updated index.html ({len(entries)} races, {len(off)} official v3.2)")
+    print(f"[OK] Updated index.html ({len(entries)} races, {len(off)} official v3.3)")
 
 
 def main() -> None:
