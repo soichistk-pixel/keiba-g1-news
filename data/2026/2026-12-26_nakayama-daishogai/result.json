@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-26",
+  "raceName": "第149回 中山大障害",
+  "grade": "J・GⅠ",
+  "venue": "中山 障害芝4100m・稍重",
+  "status": "finished",
+  "trackRule": "v3.3 公式",
+  "officialCounted": true,
+  "finishOrder": [
+    8,
+    4,
+    3
+  ],
+  "popularity": "3 - 4 - 2人気",
+  "payouts": {
+    "win": {
+      "8": 750
+    },
+    "wide": {
+      "4-8": 990,
+      "3-8": 480,
+      "3-4": 610
+    },
+    "trio": {
+      "3-4-8": 5560
+    }
+  },
+  "paceActual": "上がり4F 54.9秒（勝ち時計 4:55.8）",
+  "paceJudgement": "型A（54.9秒 ≥ 53.0秒）",
+  "note": "⑩シホノスペランツァは競走中止（返還なし）"
+}

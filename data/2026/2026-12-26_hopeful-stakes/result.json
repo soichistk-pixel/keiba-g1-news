@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-26",
+  "raceName": "第43回 ホープフルS",
+  "grade": "GⅠ",
+  "venue": "中山 芝2000m・稍重",
+  "status": "finished",
+  "trackRule": "v3.3 公式",
+  "officialCounted": true,
+  "finishOrder": [
+    11,
+    13,
+    2
+  ],
+  "popularity": "5 - 7 - 2人気",
+  "payouts": {
+    "win": {
+      "11": 1160
+    },
+    "wide": {
+      "11-13": 2660,
+      "2-11": 840,
+      "2-13": 2110
+    },
+    "trio": {
+      "2-11-13": 14610
+    }
+  },
+  "paceActual": "前半1000m 61.6秒（勝ち時計 2:02.4）",
+  "paceJudgement": "型B（61.6秒 ≥ 61.0秒）"
+}
