@@ -1006,7 +1006,7 @@
       const camRight = d + 6, camLeft = camRight - viewMeters;
       const xFromMeter = m => ((m - camLeft) / viewMeters) * W;
 
-      ctx.fillStyle = '#15803D';
+      ctx.fillStyle = String(RACE_DATA.meta.surface || '').startsWith('ダ') ? '#8A6242' : '#15803D';
       ctx.fillRect(0, topH, W, H - topH);
       const stripeStep = 4;
       for (let sm = Math.floor(camLeft / stripeStep) * stripeStep; sm <= camRight + stripeStep; sm += stripeStep) {
@@ -1522,7 +1522,7 @@
           comment = `損益分岐オッズ（${beOdds.toFixed(1)}倍）を上回っています。当日にオッズが大きく下がらなければ合理的な狙い目です。`;
         } else if (ev >= 0.85) {
           judge = 'B'; jTitle = '👌 妥当・本線圏（許容ライン）'; jColor = '#0F766E';
-          comment = `JRA控除率（20〜25%）の壁をわずかに下回りますが、本命・対抗クラスの軸や保険としては納得できる水準です。`;
+          comment = `${RACE_DATA.meta.takeoutLabel || 'JRA控除率（20〜25%）'}の壁をわずかに下回りますが、本命・対抗クラスの軸や保険としては納得できる水準です。`;
         } else if (ev >= 0.72) {
           judge = 'C'; jTitle = '⚠️ やや割高（オッズ低下注意）'; jColor = '#D97706';
           comment = `AIの買い目安（${beOdds.toFixed(1)}倍〜）に対して実オッズが辛めです。どうしても買うなら金額を絞るのが無難です。`;
@@ -1547,7 +1547,7 @@
         // Real odds NOT acquired -> Honest break-even display, NO fake EV!
         if (gap >= 1.20) {
           judge = 'A'; jTitle = '👀 AI強評価（実オッズ要確認）'; jColor = '#2563EB';
-          comment = `AIは世間より${Math.round((gap-1)*100)}%高く評価しています。手元のJRA画面で「${beOdds.toFixed(1)}倍以上」付いていれば期待値プラスです！`;
+          comment = `AIは世間より${Math.round((gap-1)*100)}%高く評価しています。手元の${RACE_DATA.meta.oddsSite || 'JRA'}画面で「${beOdds.toFixed(1)}倍以上」付いていれば期待値プラスです！`;
         } else if (gap >= 1.00) {
           judge = 'B'; jTitle = '👌 市場並み〜やや上（実オッズ確認）'; jColor = '#0F766E';
           comment = `AIと世間の見立てが近い組合せです。上の入力欄に手元の実オッズを入れると、EVと買い判定を即座に計算します。`;
@@ -1769,7 +1769,7 @@
             </div>`;
         }).join('')}
         <p class="note-muted" style="margin:8px 2px 0;">
-          ※手元のJRA最新オッズが「買い目安」以上なら期待値プラスです。未取得の連系に仮オッズは一切使用していません。
+          ※手元の${RACE_DATA.meta.oddsSite || 'JRA'}最新オッズが「買い目安」以上なら期待値プラスです。未取得の連系に仮オッズは一切使用していません。
         </p>`;
     }
 
