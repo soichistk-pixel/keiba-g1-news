@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-27",
+  "raceName": "第71回 有馬記念",
+  "grade": "GⅠ",
+  "venue": "中山 芝2500m・稍重",
+  "status": "finished",
+  "trackRule": "v3.3 公式",
+  "officialCounted": true,
+  "finishOrder": [1, 15, 2],
+  "popularity": "1 - 8 - 2人気",
+  "payouts": {
+    "win": {"1": 400},
+    "wide": {"1-15": 1130, "1-2": 380, "2-15": 760},
+    "trio": {"1-2-15": 2900}
+  },
+  "paceActual": "前半1000m 約58.9秒（900m 52.6秒・1100m 65.1秒から按分、勝ち時計 2:33.0）",
+  "paceJudgement": "型A（約58.9秒 < 61.0秒）"
+}
