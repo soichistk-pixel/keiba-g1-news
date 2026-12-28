@@ -1246,7 +1246,7 @@
         const ped = h.pedigree;
         const jockeyBadges = [
           h.jockeyChange ? `<span class="mini-tag warn">前日乗替</span>` : '',
-          js.satHot ? `<span class="mini-tag hot">${RACE_DATA.meta.sameDayShort || '土曜'}2勝</span>` : '',
+          js.satHot ? `<span class="mini-tag hot">${RACE_DATA.meta.sameDayShort || '土曜'}${parseInt(js.satRecord, 10)}勝</span>` : '',
           (!js.lowSample && js.top3Rate >= 38) ? `<span class="mini-tag hot">コース◎</span>` : ''
         ].join('');
 
