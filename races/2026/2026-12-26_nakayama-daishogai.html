@@ -1382,6 +1382,7 @@
       const pObj = RACE_DATA.portfolios[MASTER_MODE];
       const bets = pObj.bets;
       const st = pObj.stats;
+      const showTorigami = RACE_DATA.meta.date >= '2026/12/29'; // これより前の公開済みページの表示は変えない
 
       const banner = document.getElementById('portfolioModeBanner');
       banner.innerHTML = mInfo.portBanner;
@@ -1425,6 +1426,19 @@
             <span>的中 ${(pr*100).toFixed(1)}% / 市場比 <strong>×${gap.toFixed(2)}</strong></span>`;
         }
 
+        // トリガミ注記：その1点だけ的中したとき、払戻が5点の合計額に届くか。
+        // 実オッズが無い買い目は断定せず、分岐点のオッズ（0.1倍単位で切り上げ）を書く。
+        let torigami = '';
+        if (showTorigami) {
+          if (b.odds !== null) {
+            if (Math.round(b.stake * b.odds) < st.totStake) torigami = '（単独的中ならトリガミ）';
+          } else {
+            const line = Math.ceil(st.totStake * 10 / b.stake) / 10;
+            torigami = `（単独的中で${line.toFixed(1)}倍未満ならトリガミ）`;
+          }
+          if (torigami) torigami = `<div class="ticket-note" style="color:#B45309;font-weight:700;">${torigami}</div>`;
+        }
+
         return `
           <div class="ticket-card">
             <div class="ticket-top">
@@ -1436,12 +1450,14 @@
               <div class="ticket-stake tabular">${b.stake.toLocaleString()}円</div>
             </div>
             <div class="ticket-mid tabular">${oddsLine}</div>
+            ${torigami}
             <div class="ticket-note">${b.note}</div>
           </div>`;
       }).join('');
 
       document.getElementById('portfolioFootNote').innerHTML =
-        `<strong>📐 透明性メモ（k=${RACE_DATA.meta.k}・Benter式事前計算）：</strong>市場オッズを重視した保守ブレンド（k=${RACE_DATA.meta.k}、キャップ[${RACE_DATA.meta.cap[0]}, ${RACE_DATA.meta.cap[1]}]）からPythonで全着順を厳密計算。公式検証は<strong>AI標準（5,000円・5点）のみ</strong>をレース前に凍結し、実オッズ未取得の組合せには仮オッズを使いません。`;
+        `<strong>📐 透明性メモ（k=${RACE_DATA.meta.k}・Benter式事前計算）：</strong>市場オッズを重視した保守ブレンド（k=${RACE_DATA.meta.k}、キャップ[${RACE_DATA.meta.cap[0]}, ${RACE_DATA.meta.cap[1]}]）からPythonで全着順を厳密計算。公式検証は<strong>AI標準（5,000円・5点）のみ</strong>をレース前に凍結し、実オッズ未取得の組合せには仮オッズを使いません。`
+        + (showTorigami ? `<br><strong>トリガミ：</strong>当たっても払戻が合計${st.totStake.toLocaleString()}円に届かないこと。表示時点のオッズで、その1点だけが当たった場合の判定です。複数が同時に当たれば届くこともあります。` : '');
     }
 
     // =========================================================
