@@ -1,17 +1,18 @@
-# GⅠ予想新聞＆馬券診断（keiba-g1-news）
+# 競馬予想新聞＆馬券診断（keiba-g1-news）
 
-スマホ閲覧・LINE共有向けに設計したGⅠ予想新聞アーカイブです。  
+スマホ閲覧・LINE共有向けに設計した競馬予想新聞アーカイブです。  
 **GitHub Pages** で公開し、友人には `https://<ユーザー名>.github.io/<リポジトリ名>/` のURLを1本送るだけで全レース・最新レースが動きます。
 
 ## フォルダ構成
 
 ```text
 keiba-g1-news/
-├── index.html                  # 自動生成：最新レース案内＋過去GⅠアーカイブ＋成績表
+├── index.html                  # 自動生成：最新レース案内＋過去レースのアーカイブ＋成績表
 ├── HANDOFF.md                  # 別チャット（Gemini/Claude）へ引っ越す時の引き継ぎ正本
 ├── docs/prompts/               # レース別 Deep Research プロンプト（丸ごとコピーで使う）
 ├── template/race_v3_2.html     # 固定HTMLテンプレート（普段は編集しない）
 ├── scripts/build.py            # Python標準ライブラリのみで動くビルドスクリプト
+├── data/race_info.json         # 表紙に載せるレース紹介（コース・条件・ひとこと）
 ├── data/YYYY/YYYY-MM-DD_slug/  # 1レース1フォルダ（input.json / report.md / result.json）
 └── races/YYYY/                 # 自動生成される公開用HTML（直接編集しない）
 ```

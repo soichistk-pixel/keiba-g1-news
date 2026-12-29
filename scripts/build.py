@@ -6,7 +6,7 @@ keiba-g1-news builder (v3.2) — Python標準ライブラリのみ動作（pip�
 使い方:
   python3 scripts/build.py
     -> data/YYYY/YYYY-MM-DD_slug/input.json を全件ビルドして races/YYYY/YYYY-MM-DD_slug.html を生成
-    -> 同時に index.html（最新レース案内＋過去GⅠアーカイブ＋成績表）を自動更新
+    -> 同時に index.html（最新レース案内＋過去レースのアーカイブ＋成績表）を自動更新
 
   python3 scripts/build.py data/2026/2026-12-26_hopeful-stakes/input.json
     -> 指定した1レースをビルド＋ index.html を自動更新
@@ -23,6 +23,7 @@ DATA_DIR = ROOT / "data"
 RACES_DIR = ROOT / "races"
 TEMPLATE_PATH = ROOT / "template" / "race_v3_2.html"
 INDEX_PATH = ROOT / "index.html"
+RACE_INFO_PATH = DATA_DIR / "race_info.json"
 
 LANE_MAP = {"内": 0.18, "中": 0.50, "外": 0.80}
 
@@ -600,7 +601,37 @@ def settle_result(inp: dict, res: dict) -> dict:
     return out
 
 
+def load_race_info() -> list[dict]:
+    if not RACE_INFO_PATH.exists():
+        return []
+    with open(RACE_INFO_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def find_race_info(race_name: str, infos: list[dict]) -> dict:
+    """レース名（「第43回 ホープフルS」など）から、表紙に載せるレース紹介を探す。無ければ空。"""
+    for info in infos:
+        if any(m in race_name for m in info["match"]):
+            return info
+    print(f"[WARN] {RACE_INFO_PATH.name} に「{race_name}」の紹介がありません（表紙は紹介なしで表示）")
+    return {}
+
+
+def race_info_html(info: dict) -> str:
+    if not info:
+        return ""
+    course = info["course"]
+    kind = "dirt" if course.startswith("ダ") else ("jump" if course.startswith("障") else "turf")
+    return (
+        f'<div class="info-chips"><span class="chip chip-{kind}">{html.escape(course)}</span>'
+        f'<span class="chip">{html.escape(info["cond"])}</span>'
+        f'<span class="chip">{html.escape(info["org"])}</span></div>'
+        f'<div class="info-desc">{html.escape(info["desc"])}</div>'
+    )
+
+
 def build_index() -> None:
+    infos = load_race_info()
     entries = []
     # input.json があるレース（予想HTMLあり）に加え、result.json だけの参考レース
     # （旧ルール期のアーカイブ）も一覧に載せる。
@@ -631,7 +662,7 @@ def build_index() -> None:
                 "date": (res or {}).get("date", slug[:10]).replace("-", "/"),
                 "raceName": (res or {}).get("raceName", slug),
                 "courseDesc": (res or {}).get("venue", ""),
-                "grade": (res or {}).get("grade", "GⅠ"),
+                "grade": (res or {}).get("grade", "重賞"),
             }
             href = None  # 予想HTMLなし（結果のみの参考アーカイブ）
         entries.append({
@@ -641,8 +672,9 @@ def build_index() -> None:
             "date": meta.get("date", slug[:10].replace("-", "/")),
             "raceName": meta["raceName"],
             "courseDesc": meta.get("courseDesc", ""),
-            "grade": meta.get("grade", "GⅠ"),
+            "grade": meta.get("grade", "重賞"),
             "provisional": bool(meta.get("provisional")),
+            "info": find_race_info(meta["raceName"], infos),
             "res": res,
         })
 
@@ -653,7 +685,7 @@ def build_index() -> None:
     ratios = [r["winnerRatio"] for r in off if r.get("winnerRatio") is not None]
     avg_ratio = (sum(ratios) / len(ratios)) if ratios else None
 
-    # 発走前（result.json 未確定）のレースが複数あれば全部カードで出す（土日GⅠ・同日2レース対応）。
+    # 発走前（result.json 未確定）のレースが複数あれば全部カードで出す（土日開催・同日2レース対応）。
     # 無ければ予想HTMLのある直近1レースを出す。日付・フォルダ名の昇順（発走順）で並べる。
     live = [e for e in entries if e["href"] and not (e["res"] and e["res"].get("status") == "finished")]
     if live:
@@ -672,6 +704,7 @@ def build_index() -> None:
             f'</div>'
             f'<h2>{html.escape(latest["raceName"])}</h2>'
             f'<p>{html.escape(latest["courseDesc"])} — 展開アニメ・競馬新聞・馬券診断を開く</p>'
+            f'{race_info_html(latest["info"])}'
             f'<span class="cta">🗞️ 予想新聞を開く →</span>'
             f'</a>'
         )
@@ -704,10 +737,10 @@ def build_index() -> None:
 
             inner = (
                 f'<div class="ri-top"><div>'
-                f'<div class="ri-date tabular">{html.escape(e["date"])} ／ {html.escape(e["grade"])}</div>'
+                f'<div class="ri-date tabular">{html.escape(e["date"])}<span class="ri-grade">{html.escape(e["grade"])}</span></div>'
                 f'<div class="ri-name">{html.escape(e["raceName"])}</div>'
                 f'<div class="ri-course">{html.escape(e["courseDesc"])}</div>'
-                f'</div>{status_tag}</div>{res_block}'
+                f'</div>{status_tag}</div>{race_info_html(e["info"])}{res_block}'
             )
             if e["href"]:
                 cards.append(f'<a href="{html.escape(e["href"])}" class="race-item">{inner}</a>')
@@ -724,7 +757,7 @@ def build_index() -> None:
         '<html lang="ja">\n<head>\n'
         '  <meta charset="UTF-8" />\n'
         '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />\n'
-        "  <title>GⅠ予想新聞 アーカイブ</title>\n"
+        "  <title>競馬予想新聞 アーカイブ</title>\n"
         '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
         '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         '  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;800;900&display=swap" rel="stylesheet">\n'
@@ -752,11 +785,16 @@ def build_index() -> None:
         "    .ri-date{font-size:11px;color:var(--muted);font-weight:700;}.ri-name{font-size:16px;font-weight:900;}.ri-course{font-size:11.5px;color:var(--muted);}\n"
         "    .tag-done{font-size:10px;font-weight:800;color:#475569;background:#F1F5F9;border:1px solid #CBD5E1;padding:3px 7px;border-radius:999px;white-space:nowrap;}\n"
         "    .tag-live{font-size:10px;font-weight:800;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;padding:3px 7px;border-radius:999px;white-space:nowrap;}\n"
+        "    .ri-grade{display:inline-block;margin-left:7px;padding:0 7px;border-radius:5px;background:#0F172A;color:#fff;font-size:10px;font-weight:800;}\n"
+        "    .info-chips{display:flex;flex-wrap:wrap;gap:5px;}\n"
+        "    .chip{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:6px;color:#475569;background:#F1F5F9;border:1px solid #E2E8F0;}\n"
+        "    .chip-turf{color:#166534;background:#F0FDF4;border-color:#BBF7D0;}.chip-dirt{color:#92400E;background:#FFFBEB;border-color:#FDE68A;}.chip-jump{color:#5B21B6;background:#F5F3FF;border-color:#DDD6FE;}\n"
+        "    .info-desc{font-size:12px;color:#334155;margin:5px 0 8px;}.latest-card .info-desc{color:#fff;opacity:.95;margin:7px 0 14px;}\n"
         "    .res-line{font-size:11.5px;color:#334155;padding-top:4px;border-top:1px dashed #E2E8F0;margin-top:4px;}\n"
         "    footer{text-align:center;font-size:11px;color:var(--muted);margin-top:26px;}\n"
         "  </style>\n</head>\n<body>\n"
         '  <div class="wrap">\n'
-        '    <header><div class="brand"><span class="badge">GⅠ</span><div><h1>GⅠ予想新聞アーカイブ</h1><div class="sub">スマホ対応・展開シミュ＆馬券診断ポータル</div></div></div></header>\n'
+        '    <header><div class="brand"><span class="badge">競馬</span><div><h1>競馬予想新聞アーカイブ</h1><div class="sub">スマホ対応・展開シミュ＆馬券診断ポータル</div></div></div></header>\n'
         f"    {latest_html}\n"
         '    <div class="kpi-grid tabular">\n'
         f'      <div class="kpi"><div class="kpi-lb">v3.3 公式戦数</div><div class="kpi-val">{len(off)}戦</div></div>\n'
